@@ -1,0 +1,24 @@
+<section class="gc" aria-label="Gamma 結論"><div class="hd"><h2>Gamma 結論</h2><div class="nav"><button id="gp" aria-label="前一交易日">‹</button><b id="gd"></b><button id="gn" aria-label="後一交易日">›</button></div></div><p class="big" id="gh"></p><ul id="gl"></ul></section>
+<section class="card wide"><h2>關鍵價位<i class="sr e">推估</i></h2><p class="sub">以台指期結算價為中心，由高到低排列</p><ul class="lad" id="ld"></ul></section>
+<section class="kpi" id="gk" aria-label="Gamma 數據"></section>
+<section class="card wide"><h2>各到期類別的 Flip<i class="sr e">推估</i></h2><p class="sub">點一列，下方圖表會切換到該類別。基金占比指占該類別市場買權 Gamma 的比例</p><table class="stt ct" id="ct"></table></section>
+<div class="hd" style="margin:18px 0 10px"><h2 id="cn"></h2><div id="cs" class="seg" role="group" aria-label="到期類別"></div></div>
+<div class="grid">
+<section class="card"><h2>指數漲跌時的市場 Gamma（億元／1%）<i class="sr e">推估</i></h2><p class="sub">線穿過 0 的位置就是 Flip。虛線為當日台指期</p><div class="lg" id="lg1"></div><div class="plot" id="g1"></div></section>
+<section class="card"><h2>指數漲跌時的 00406A 淨多頭（億元）<i class="sr e">推估</i></h2><p class="sub">期貨多單扣除全部賣出買權的 Delta，不分到期類別，不含股票</p><div class="plot" id="g2"></div></section>
+</div>
+<section class="card sec"><h2>Gamma 集中在哪些履約價（億元／1%）<i class="sr e">推估</i></h2><p class="sub">每 200 點一組，範圍為現價 ±6%</p><div class="lg" id="lg3"></div><div class="plot" id="g3"></div></section>
+<section class="card sec"><h2>台指期與 Flip 走勢<i class="sr e">推估</i></h2><p class="sub">兩條 Flip 差距越大，代表 00406A 對市場結構影響越大。斷線表示 ±8% 內沒有 Flip</p><div class="lg" id="lg4"></div><div class="plot" id="g4"></div></section>
+<section class="card sec"><h2>00406A 占市場買權 Gamma（%）<i class="sr e">推估</i></h2><div class="plot" id="g5"></div></section>
+<section class="card sec"><h2>Flip 之上與之下，隔天差多少？</h2><p class="sub">全部期間 {{N_PAIR}} 天，不受上方日期影響；依目前選擇的到期類別計算</p><table class="stt" id="gs"></table><p class="sub" style="margin-top:8px">樣本仍少，且 2026 年 11 月後大盤本來就劇烈波動，不能當成策略證據。你的 TXO_Gamma_Flip 專案有 1,257 天回測（全部到期日合計）：低於 Flip 0.5σ 以上時，隔日真實波幅平均 2.34%；高於 0.5σ 以上時為 1.53%。</p></section>
+<section class="card sec"><div class="hd"><h2>每日 Gamma 明細</h2><span class="sub">手機只列重點欄位，CSV 含全部欄位</span><div><button id="gcsv">下載 CSV</button></div></div><div class="tw" tabindex="0" aria-label="每日 Gamma 明細"><table id="gt"></table></div></section>
+<details class="nt"><summary>怎麼解讀</summary><ul>
+<li><b>市場 Flip</b>：沿用你 TXO_Gamma_Flip 的算法（Black-76、買權為正、賣權為負、履約價 ±15%、搜尋 ±8%）。2026/12/28 以前的 136 天 GEX 與 Flip，以及 8/26 起三個子類別的 249 筆，都和該專案歷史值核對一致。</li>
+<li><b>到期類別</b>：主要結論一律用全部到期日合計。週三、週五、月選是各自單獨計算，月選包含季月。三類的 Gamma 相加等於合計，但 Flip 不能相加或平均。</li>
+<li><b>正 Gamma 區</b>：假設造市商持有買權並避險，會漲時賣、跌時買，波動傾向收斂。<b>負 Gamma 區</b>相反，波動傾向放大。</li>
+<li><b>剔除 00406A 後的 Flip</b>：假設基金賣出的買權全部消失再重算，用來看市場的正 Gamma 有多少是基金供給的。這是情境比較，不是預測。</li>
+<li><b>00406A 本身永遠是負 Gamma</b>，因為只賣買權、期貨沒有 Gamma，所以它沒有自己的 Gamma Flip。對它有意義的是「淨多頭歸零價」：指數漲到這裡，賣出買權的 Delta 會抵銷全部期貨多單。</li>
+<li>賣出買權口數÷4 小於期貨口數時，指數再漲，期貨與選擇權合計也不會翻空，因此沒有歸零價。</li>
+<li><b>損益兩平日波幅</b>：台指期單日漲跌超過這個幅度，Gamma 損失約大於當天收到的時間價值。</li>
+<li>基金的 Gamma 取決於反推的履約價。可信度低的日子，剔除後 Flip 也較不可靠。造市商是否真的持有對應部位並避險，公開資料無法確認。</li>
+</ul></details>

@@ -1,0 +1,89 @@
+"""不連網的測試：官網回應解析、發布前檢查、網頁產生。"""
+import copy
+import json
+import os
+import unittest
+from types import SimpleNamespace
+
+from pipeline import build, checks, ctbc
+
+DATA = os.path.join(os.path.dirname(__file__), "..", "data")
+
+
+def row(code, ym, lots, w, cp="", amount="0"):
+    return {"code_": code, "ename_": cp, "ym_": ym, "qty_": lots, "weights_": w, "amount_": amount}
+
+
+# 2026-12-28 官網實際回應的精簡版
+SAMPLE = {
+    "FundAssets": [{"基金淨資產": "193,352,562,381", "基金在外流通單位數": "32,316,062,000", "基金每單位淨值": "5.98",
+                    "NAV_DT": "2026-12-28T00:00:00"}],
+    "FundAssetsDetail": [
+        {"Code": "STOCK", "Sum": 79.36, "Data": [row("2330", "", "8,279,000.00", "9.06")]},
+        {"Code": "FUTURE", "Sum": 23.97, "Data": [row("TX", "202701", "6,100.00", "23.97")]},
+        {"Code": "MARGIN", "Sum": 0, "Data": [row("", "", "0.00", "9.93", amount="19,206,235,495.00")]},
+        {"Code": "OPTION", "Sum": -13.21, "Data": [row("TXU", "202701", "-6,900.00", "-4.02", "C"),
+                                                    row("TX5", "202612", "-13,727.00", "-9.19", "C")]},
+        {"Code": "CASH", "Sum": 0, "Data": []}],
+}
+
+
+def market():
+    d = "2026-12-28"
+    return SimpleNamespace(settle={d: {"202701": 37983.0}}, calls={(d, "202701F1"): {}, (d, "202612W5"): {}},
+                           expiry={"202612F4": "20261228"}, trust={d: {"bq": 0, "sq": 13427, "sa": 555756, "oi": 21635, "oa": 1047963}})
+
+
+PREV = {"o": [["TX5", "202612", -7200, -5.21], ["TXY", "202612", -17322, -12.08]]}
+
+
+class Ctbc(unittest.TestCase):
+    def test_parse(self):
+        r = ctbc.parse(SAMPLE, "2026-12-28")
+        self.assertEqual((r["aum"], r["u"], r["m"], r["st"]), (193352562381, 32316062000, 19206235495, 79.36))
+        self.assertEqual(r["f"], [["TX", "202701", 6100, 23.97]])
+        self.assertEqual(r["o"], [["TXU", "202701", -6900, -4.02], ["TX5", "202612", -13727, -9.19]])
+
+    def test_not_published(self):
+        self.assertIsNone(ctbc.parse(SAMPLE, "2026-12-29"))
+
+    def test_new_instrument_needs_review(self):
+        for i, bad in ((3, row("TX5", "202612", "-10.00", "0.10", "P")), (3, row("TX5", "202612", "10.00", "0.10", "C")),
+                       (1, row("MTX", "202701", "10.00", "0.10"))):
+            s = copy.deepcopy(SAMPLE)
+            s["FundAssetsDetail"][i]["Data"].append(bad)
+            with self.assertRaises(ctbc.Unexpected):
+                ctbc.parse(s, "2026-12-28")
+
+
+class Checks(unittest.TestCase):
+    def setUp(self):
+        self.r = ctbc.parse(SAMPLE, "2026-12-28")
+
+    def test_good(self):
+        self.assertEqual(checks.official(self.r, PREV, market()), [])
+
+    def test_catches_errors(self):
+        for change in (lambda r: r.update(aum=r["aum"] * 2), lambda r: r["f"][0].__setitem__(2, 6200),
+                       lambda r: r["o"][0].__setitem__(2, -9900), lambda r: r["o"][0].__setitem__(0, "TX9"),
+                       lambda r: r.update(m=0)):
+            r = copy.deepcopy(self.r)
+            change(r)
+            self.assertTrue(checks.official(r, PREV, market()))
+
+
+class Site(unittest.TestCase):
+    def test_render(self):
+        load = lambda n: json.load(open(os.path.join(DATA, n), encoding="utf-8"))
+        P, G = load("positions.json"), load("gamma.json")
+        self.assertEqual(len(P), len(G))
+        self.assertEqual([r["d"] for r in P], sorted({r["d"] for r in P}))
+        for r, z in zip(P, G):
+            self.assertEqual(checks.result(r, z), [], r["d"])
+        for html in build.render(P, G, "測試").values():
+            self.assertNotIn("{{", html)
+            self.assertNotIn("NaN", html.split("const RAW=")[1][:200000])
+
+
+if __name__ == "__main__":
+    unittest.main()

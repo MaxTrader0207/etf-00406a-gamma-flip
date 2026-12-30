@@ -1,0 +1,40 @@
+name: 每日更新
+
+on:
+  schedule:
+    # 台北時間週一至週五 18:23、22:37，隔天 07:41、12:17 補抓。
+    # 官方資料多在傍晚公布；GitHub 排程常會延遲，所以排四次，沒有新資料的班次會直接結束。
+    - cron: "23 10 * * 1-5"
+    - cron: "37 14 * * 1-5"
+    - cron: "41 23 * * 1-5"
+    - cron: "17 4 * * 2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pipeline.update
+      - name: 發布
+        run: |
+          git add data docs
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: 更新到 $(python -c "import json;print(json.load(open('data/status.json'))['last'])")"
+          git pull --rebase --quiet
+          git push
