@@ -37,13 +37,22 @@ def _post(name, form, minimum):
     raise RuntimeError(f"期交所 {name} 下載失敗")
 
 
+def _until_published(name, form, a, z, minimum):
+    """查詢迄日尚未公布時，三大法人那支會整段回傳錯誤頁，所以把迄日往前縮到有資料為止。"""
+    while z >= a:
+        txt = _post(name, {**form, "queryStartDate": a.strftime("%Y/%m/%d"), "queryEndDate": z.strftime("%Y/%m/%d")}, minimum)
+        if txt and "<html" not in txt[:2000].lower() and "<!doctype" not in txt[:200].lower():
+            return txt
+        z -= timedelta(1)
+    return ""
+
+
 def download(start, end, cache=None):
     """回傳 {'opt': [...], 'fut': [...], 'inst': [...], 'lt': [...]} 的 CSV 文字。"""
     out = defaultdict(list)
     a = start
     while a <= end:
         z = min(a + timedelta(6), end)
-        s, e = a.strftime("%Y/%m/%d"), z.strftime("%Y/%m/%d")
         jobs = (
             ("opt", "optDataDown", {"down_type": "1", "commodity_id": "TXO", "commodity_id2": ""}, 5000),
             ("fut", "futDataDown", {"down_type": "1", "commodity_id": "TX", "commodity_id2": ""}, 500),
@@ -55,7 +64,7 @@ def download(start, end, cache=None):
             if path and os.path.exists(path):
                 out[key].append(open(path, encoding="utf-8").read())
                 continue
-            txt = _post(name, {**form, "queryStartDate": s, "queryEndDate": e}, minimum)
+            txt = _until_published(name, form, a, z, minimum)
             out[key].append(txt)
             if path:
                 open(path, "w", encoding="utf-8").write(txt)

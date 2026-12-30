@@ -3,9 +3,11 @@ import copy
 import json
 import os
 import unittest
+from datetime import date
 from types import SimpleNamespace
+from unittest import mock
 
-from pipeline import build, checks, ctbc
+from pipeline import build, checks, ctbc, taifex
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
 
@@ -70,6 +72,21 @@ class Checks(unittest.TestCase):
             r = copy.deepcopy(self.r)
             change(r)
             self.assertTrue(checks.official(r, PREV, market()))
+
+
+class Taifex(unittest.TestCase):
+    def test_unpublished_end_date(self):
+        """迄日還沒公布時回傳錯誤頁，要改查較早的迄日，不能整段當成沒資料"""
+        asked = []
+
+        def fake(name, form, minimum):
+            asked.append(form["queryEndDate"])
+            return "日期,商品名稱\n" if form["queryEndDate"] <= "2026/12/30" else "<!DOCTYPE HTML><head></head>"
+
+        with mock.patch.object(taifex, "_post", fake):
+            txt = taifex._until_published("x", {}, date(2026, 12, 28), date(2027, 1, 1), 1)
+        self.assertTrue(txt.startswith("日期"))
+        self.assertEqual(asked, ["2027/01/01", "2026/12/31", "2026/12/30"])
 
 
 class Site(unittest.TestCase):
