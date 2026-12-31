@@ -113,7 +113,7 @@ details.nt{background:var(--surf);border:1px solid var(--bd);border-radius:12px;
 .fine{margin:12px 0 0;padding-left:18px;font-size:13px;color:var(--ink2)}.fine li{margin:4px 0}
 #qe td:first-child{white-space:normal!important}@media(max-width:379px){#qe,#qa{font-size:11.5px}#qe td small{font-size:11px}#qe td,#qe th,#qa td,#qa th{padding:8px 2px}}
 .warn{margin-top:22px;padding:16px;border:1px solid #f2c200;border-radius:12px;background:#fff176;color:#b71c1c;font-size:13px;line-height:1.7}
-.warn h2{color:#b71c1c;margin:0 0 8px}.warn ol{margin:0;padding-left:1.5em}.warn li+li{margin-top:6px}
+.warn p{margin:0}
 </style>
 </head>
 <body>
@@ -176,17 +176,7 @@ details.nt{background:var(--surf);border:1px solid var(--bd);border-radius:12px;
 <li>每個交易日晚上自動更新，隔天早上補抓一次。仍在交易的合約會用新資料重新反推，因此最近幾天的履約價可能修正。</li>
 </ul>
 </details>
-<section class="warn" aria-labelledby="wh"><h2 id="wh">投資警語</h2>
-<ol>
-<li><b>本頁僅為個人研究與資訊分享，不構成任何投資建議、買賣邀約或獲利保證，</b>亦非投資顧問服務；與中國信託投信、臺灣期貨交易所無關。</li>
-<li><b>履約價、權利金與 Gamma 為反推或模型推估，並非官方揭露，</b>可能與基金實際部位不同，也可能在日後修正。</li>
-<li><b>「偏多」「偏空」只描述期貨與選擇權部位，</b>未含基金持有的股票，不代表基金整體方向，也不是對大盤的預測。</li>
-<li><b>期貨與選擇權為高槓桿的保證金交易，</b>行情不利時，損失可能超過原始投入的保證金，並可能被追繳保證金或強制平倉。</li>
-<li><b>過去績效與統計結果不代表未來表現；</b>回測樣本有限，未計入交易成本、滑價與流動性等因素。</li>
-<li><b>ETF 投資有賺有賠，</b>可能損失本金，配息也可能來自本金，申購前請詳閱公開說明書。</li>
-<li><b>資料取自中國信託投信與臺灣期貨交易所公開資料，</b>經程式自行整理計算，可能延遲、缺漏或有誤，請以官方公告為準。</li>
-<li><b>交易前請自行評估財務狀況與風險承受能力，</b>必要時諮詢合格的專業人士；依本頁資訊所做的投資決策，盈虧由使用者自行承擔。</li>
-</ol></section>
+<section class="warn" aria-label="投資警語"><p><b>投資警語：</b>本頁僅供個人研究參考，不構成投資建議；履約價與 Gamma 為推估值，並非官方揭露。期貨與選擇權為高槓桿交易，損失可能超過保證金，盈虧由使用者自行承擔。</p></section>
 </main>
 <script>
 const RAW=/*DATA*/;
