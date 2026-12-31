@@ -10,7 +10,7 @@ import os
 import sys
 from datetime import date, datetime, timedelta
 
-from . import build, checks, ctbc, gamma, infer, taifex
+from . import build, checks, ctbc, gamma, infer, study, taifex
 from .taifex import contract
 from .txo_gex import TPE
 
@@ -130,14 +130,16 @@ def main(argv=None):
             merged[d], z[d] = r, g
         days = sorted(merged)
         records, gammas = [merged[d] for d in days], [z[d] for d in days]
-        expiry = load("expiry.json")
+        expiry, first = load("expiry.json"), load("first.json")
         for r in new:
             expiry.update(taifex.held_expiry(r, market))
+            first.setdefault(r["d"], study.first_look(*done[r["d"]], market))   # 首次推估，之後不覆寫
         updated = datetime.now(TPE).strftime("%Y-%m-%d %H:%M")
-        build.site(records, gammas, expiry, updated)          # 先確認網頁做得出來，再寫資料
+        build.site(records, gammas, expiry, first, updated)          # 先確認網頁做得出來，再寫資料
         save("positions.json", records)
         save("gamma.json", gammas)
         save("expiry.json", expiry)
+        save("first.json", first)
         save("solver_state.json", trim_state(state, days[-1]))
         save("status.json", {"last": days[-1], "updated": updated})
         print(f"完成：更新到 {days[-1]}，新增 {len(new)} 天")

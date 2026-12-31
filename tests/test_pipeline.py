@@ -7,7 +7,7 @@ from datetime import date
 from types import SimpleNamespace
 from unittest import mock
 
-from pipeline import build, checks, ctbc, taifex
+from pipeline import build, checks, ctbc, study, taifex
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "data")
 
@@ -89,6 +89,28 @@ class Taifex(unittest.TestCase):
         self.assertEqual(asked, ["2027/01/01", "2026/12/31", "2026/12/30"])
 
 
+class Study(unittest.TestCase):
+    def setUp(self):
+        self.P, self.Z, self.F = ([json.load(open(os.path.join(DATA, n), encoding="utf-8")) for n in ("positions.json", "gamma.json", "first.json")])
+
+    def test_first_complete(self):
+        for r in self.P:
+            f = self.F[r["d"]]
+            self.assertIsNotNone(f["rt"], r["d"])
+            self.assertEqual([sum(k[1] for k in ks) for _, ks in f["x"]], [-o[2] for o in r["o"]], r["d"])
+
+    def test_no_future_data(self):
+        # 刪掉最後 30 天，較早日期的統計列只應變少，不應改變單日報酬
+        a = study.events(self.P, self.Z, self.F)[0]["c"]
+        b = study.events(self.P[:-30], self.Z[:-30], self.F)[0]["c"]
+        self.assertEqual(a - b, 30)
+
+    def test_accuracy_bounds(self):
+        for x in study.accuracy(self.P, self.Z, self.F)["g"]:
+            if x["c"]:
+                self.assertTrue(0 <= x["s"] <= 100)
+
+
 class Site(unittest.TestCase):
     def test_render(self):
         load = lambda n: json.load(open(os.path.join(DATA, n), encoding="utf-8"))
@@ -101,7 +123,7 @@ class Site(unittest.TestCase):
         self.assertEqual([r["d"] for r in P], sorted({r["d"] for r in P}))
         for r, z in zip(P, G):
             self.assertEqual(checks.result(r, z), [], r["d"])
-        for html in build.render(P, G, E, "測試").values():
+        for html in build.render(P, G, E, load("first.json"), "測試").values():
             self.assertNotIn("{{", html)
             self.assertNotIn("NaN", html.split("const RAW=")[1][:200000])
 

@@ -108,6 +108,10 @@ details.nt{background:var(--surf);border:1px solid var(--bd);border-radius:12px;
 @media(min-width:760px){.ins .full{grid-column:1/-1}}
 @media(max-width:759px){.it .hm{display:none}#rk td:first-child{white-space:normal!important}}
 @media(max-width:420px){.tabs button{padding:0 8px;font-size:15px}.it{font-size:12.5px}.it td,.it th{padding:8px 4px}}
+.act{display:flex;gap:8px;margin-top:12px}.act button{height:44px}@media(min-width:760px){#mr{display:none}}
+@media(max-width:759px){.dc:not(.open) .mo{display:none}.dc{padding:14px 14px 12px}}
+.fine{margin:12px 0 0;padding-left:18px;font-size:13px;color:var(--ink2)}.fine li{margin:4px 0}
+#qe td:first-child{white-space:normal!important}@media(max-width:379px){#qe,#qa{font-size:11.5px}#qe td small{font-size:11px}#qe td,#qe th,#qa td,#qa th{padding:8px 2px}}
 </style>
 </head>
 <body>
@@ -120,7 +124,7 @@ details.nt{background:var(--surf);border:1px solid var(--bd);border-radius:12px;
 <noscript><p style="margin-top:16px">這份檔案需要 JavaScript。若在檔案預覽中看到這行字，請改用 Safari 或 Chrome 開啟。</p></noscript>
 
 <div class="daybar" role="group" aria-label="切換日期"><button id="pv" aria-label="前一交易日">‹</button><select id="ds" aria-label="選擇交易日"></select><button id="nx" aria-label="後一交易日">›</button><button id="lt">最新</button></div>
-<section class="dc" aria-label="當日結論" aria-live="polite"><h2>當日結論<span class="sub" id="dn"></span></h2><p class="big" id="dh"></p><p class="big2" id="gh"></p><dl id="dl"></dl></section>
+<section class="dc" aria-label="當日結論" aria-live="polite"><h2>當日結論<span class="sub" id="dn"></span></h2><p class="big" id="dh"></p><p class="big2" id="gh"></p><dl id="dl"></dl><div class="act"><button id="mr" aria-expanded="false" aria-controls="dl">看全部</button><button id="sh">分享這一天</button></div></section>
 
 <div id="res">
 {{BODY}}</div>
@@ -268,7 +272,7 @@ function concl(r,p){const k=D.indexOf(r),z=r.z,q=p&&p.C.length?p:null,E=[],w=v=>
  const lv=(v,t)=>`${t} ${n0(v)}（${pt(v,z.F)}）`;
  E.push(['關鍵價位',`台指期 ${n0(z.F)}`,z.fl?lv(z.fl,'市場 Flip'):'±8% 內沒有市場 Flip',...(r.ol?[z.fx?lv(z.fx,'剔除基金後 Flip'):'剔除基金後，±8% 內沒有 Flip']:[])]);
  if(r.ol)E.push(['可信度',`履約價與 Gamma 為推估，高可信口數占 ${n0(r.hq)}%`+(r.hq<50?'，僅供參考':''),'淨方向未含基金持有的股票']);
- $('dl').innerHTML=E.map(([t,...x])=>`<dt>${t}</dt><dd>${x.map(y=>`<div>${y}</div>`).join('')}</dd>`).join('')}
+ $('dl').innerHTML=E.map(([t,...x])=>[t,x,t==='方向'||t==='可信度'&&r.hq>=50?' class="mo"':'']).map(([t,x,m])=>`<dt${m}>${t}</dt><dd${m}>${x.map(y=>`<div>${y}</div>`).join('')}</dd>`).join('')}
 const pv=d=>{const p=D[D.indexOf(d)-1];return p&&p.C.length&&d.C.length?p:null};
 const MT=[['淨方向占淨資產','a',r=>r.nw,v=>sg(v,n2)+'%'],['淨方向單日變化','a',r=>{const p=pv(r);return p?r.nw-p.nw:null},v=>sg(v,n2)+' 個百分點'],['期貨口數單日變化','a',r=>{const p=pv(r);return p&&p.fl?(r.fl/p.fl-1)*100:null},v=>sg(v,n1)+'%'],['台指期相對平均履約價','e',r=>r.ak?(r.px/r.ak-1)*100:null,v=>sg(v,n1)+'%'],['權利金占淨資產','e',r=>r.ol?r.pr/r.aum*100:null,v=>v.toFixed(2)+'%'],['占市場買權 Gamma','e',r=>r.ol?shp(r.z):null,v=>n1(v)+'%']];
 function ranks(r){const k=D.indexOf(r),W=D.slice(Math.max(0,k-59),k+1);return MT.map(([n,s,f,t])=>{const v=f(r),A=W.map(f).filter(x=>x!=null),m=A.length,o={n,s,t,v,m};if(v==null||m<20)return o;
@@ -290,7 +294,7 @@ function insight(r){const z=r.z,F=z.F,c=z.c,n=c[2][16],has=r.C.length>0;
 function tiles(e,p){const s=p&&p.C.length?p:null,ch=(k,f)=>s?'較前一日 '+sg(e[k]-s[k],f)+' 億':'無前日可比';
  const AA='<i class="sr a">投信官網</i>',EE='<i class="sr e">推估</i>',T=[['期貨契約市值'+AA,n1(e.fe),ch('fe',n1),'多單 '+lots(e.fl)],['買權契約市值'+EE,n1(e.on),ch('on',n1),'賣出 '+lots(e.ol)],['買權方向市值'+AA,n1(e.oe).replace('-','−'),ch('oe',n1),'換算 Delta '+(e.dl?e.dl.toFixed(2):'—')],['權利金市值'+EE,e.pr.toFixed(2),ch('pr',v=>v.toFixed(2)),'占全體投信 '+(e.pr?n1(e.pr/e.ta*100)+'%':'—')],['保證金'+AA,n1(e.mg),ch('mg',n1),'占淨資產 '+n2(e.mp)+'%'],['基金淨資產'+AA,n1(e.aum),ch('aum',n1),'淨值 '+n2(e.nav)]];
  $('kpi').innerHTML=T.map(t=>`<div class="tile"><span>${t[0]}</span><b>${t[1]}<small>億</small></b><span>${t[3]}</span><span>${t[2]}</span></div>`).join('')}
-function snap(r){day=r;const i=D.indexOf(r),p=D[i-1];$('ds').value=r.d;$('pv').disabled=i<=0;$('nx').disabled=$('lt').disabled=i>=D.length-1;document.querySelectorAll('.sd').forEach(e=>e.textContent=sl(r.d));concl(r,p);insight(r);tiles(r,p);gday(r);document.querySelectorAll('.plot').forEach(e=>e._mk&&e._mk(r.d));
+function snap(r){day=r;const i=D.indexOf(r),p=D[i-1];$('ds').value=r.d;$('pv').disabled=i<=0;$('nx').disabled=$('lt').disabled=i>=D.length-1;document.querySelectorAll('.sd').forEach(e=>e.textContent=sl(r.d));concl(r,p);insight(r);tiles(r,p);gday(r);document.querySelectorAll('.plot').forEach(e=>e._mk&&e._mk(r.d));link();
  const old=p?p.C.filter(c=>!r.C.some(z=>z.k===c.k)):[];
  $('cl').innerHTML=(r.C.length?r.C.map(c=>{const q=p&&p.C.find(z=>z.k===c.k);
   return`<li><div class="n">${c.fu?'台指期貨 '+c.ty:c.ty+' 買權'}</div><div class="r n">${sgn(c.ex)}</div><div class="m">${c.k}｜${c.fu?'買進':'賣出'} ${lots(c.l)}</div><div class="r">${chip(c.ex)}</div><div class="m">契約市值 ${yi(c.no)}${c.dl?'｜權重換算 Delta '+c.dl.toFixed(2):''}</div><div class="r m">占淨資產 ${n2(c.w)}%</div><div class="m">${p?(q?'口數較前日 '+sg(c.l-q.l,n0):'新增合約'):''}</div><div class="r m">${q?'市值較前日 '+sg(c.ex-q.ex,n1)+' 億':''}</div>${c.fu?'':stk(c,q)}</li>`}).join('')
@@ -351,9 +355,18 @@ const cl=c=>String(c).replace(/,/g,'').replace(/−/g,'-').replace(/^[+±]/,'').
 $('csv').onclick=()=>{const t='\ufeff'+[H.map((h,i)=>h+'［'+SN[ZZ[i]]+'］'),...B].map(r=>r.map(cl).join(',')).join('\r\n'),u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'})),k=document.createElement('a');k.href=u;k.download=`00406A_${['','每日彙總','逐合約','合約總覽','逐履約價'][view]}_${S[0].d}_${S[S.length-1].d}.csv`;document.body.append(k);k.click();k.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 $('cp').onclick=async()=>{const t=[H.map((h,i)=>h+'［'+SN[ZZ[i]]+'］'),...B].map(r=>r.map(cl).join('\t')).join('\n');let ok=1;try{await navigator.clipboard.writeText(t)}catch(_){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{ok=document.execCommand('copy')}catch(_){ok=0}x.remove()}$('cp').textContent=ok?'已複製':'無法複製';setTimeout(()=>$('cp').textContent='複製',1500)};
 const slot=k=>document.querySelector((TABS?'#p'+k+' ':'')+'.slot').append($('bar'));slot('P');
-if(TABS){const tab=k=>{for(const x of 'SPG'){const on=x===k;$('p'+x).hidden=!on;$('t'+x).setAttribute('aria-selected',String(on));$('t'+x).tabIndex=on?0:-1}if(k!=='S')slot(k);if(k==='G')gday(day);draw()};
-for(const x of 'SPG'){$('t'+x).onclick=()=>tab(x);$('t'+x).onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const o='SPG'[('SPG'.indexOf(x)+(e.key==='ArrowRight'?1:2))%3];tab(o);$('t'+o).focus()}}}
+if(TABS){const tab=k=>{for(const x of 'SPGV'){const on=x===k;$('p'+x).hidden=!on;$('t'+x).setAttribute('aria-selected',String(on));$('t'+x).tabIndex=on?0:-1}if('PG'.includes(k))slot(k);if(k==='G')gday(day);draw();link()};
+for(const x of 'SPGV'){$('t'+x).onclick=()=>tab(x);$('t'+x).onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const o='SPGV'[('SPGV'.indexOf(x)+(e.key==='ArrowRight'?1:3))%4];tab(o);$('t'+o).focus()}}}
 globalThis.tab=tab}else $('od').addEventListener('toggle',()=>{if($('od').open)draw()});
+$('mr').onclick=()=>{const o=document.querySelector('.dc').classList.toggle('open');$('mr').textContent=o?'收合':'看全部';$('mr').setAttribute('aria-expanded',String(o))};
+const at=()=>TABS?[...'SPGV'].find(k=>!$('p'+k).hidden):'S',hash=full=>{const t=at(),q=[];if(full||day!==D[D.length-1])q.push('d='+day.d);if(t!=='S')q.push('t='+t);return q.length?'#'+q.join('&'):''};
+function link(){try{history.replaceState(null,'',location.pathname+location.search+hash())}catch(_){}}
+const H0=location.hash;
+function goto(h){const q=new URLSearchParams((typeof h==='string'?h:location.hash).slice(1)),d=q.get('d'),t=q.get('t');const r=d&&/^\d{4}-\d\d-\d\d$/.test(d)?[...D].reverse().find(x=>x.d<=d)||D[0]:D[D.length-1];snap(r);if(TABS)tab('SPGV'.includes(t)&&t?t:'S')}
+addEventListener('hashchange',goto);
+$('sh').onclick=async()=>{const u=location.origin==='null'||location.protocol==='file:'?location.href.split('#')[0]+hash(1):location.origin+location.pathname+hash(1),b=$('sh'),say=t=>{b.textContent=t;setTimeout(()=>b.textContent='分享這一天',1800)};
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'00406A '+sl(day.d),text:'00406A '+sl(day.d)+'：'+$('dh').textContent,url:u});return}catch(e){if(e.name==='AbortError')return}
+ let ok=1;try{await navigator.clipboard.writeText(u)}catch(_){const x=document.createElement('textarea');x.value=u;document.body.append(x);x.select();try{ok=document.execCommand('copy')}catch(_){ok=0}x.remove()}say(ok?'已複製網址':'無法複製')};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{draw();gday(day)},120)});
 const TT='<i class="sr t">期交所</i>';const GZ=/*GAMMA_DATA*/;D.forEach((r,i)=>r.z=GZ[i]);
 const pt=(v,F)=>sg((v/F-1)*100,n1)+'%',g1=v=>sg(v,n1),fz=v=>v?n0(v):'—';
@@ -398,7 +411,12 @@ lg('lg1',[{n:'目前市場',c:'s1',ln:'ln'},{n:'剔除 00406A',c:'s2',ln:'ln'}])
 function gstat(){const g=(k,u)=>{const v=D.slice(0,-1).map((r,i)=>[r,D[i+1]]).filter(([r])=>{const y=ZC(r);return y&&y[k]&&(r.z.F>=y[k])===u}),m=f=>v.length?n2(sum(v,f)/v.length)+'%':'—';return[v.length,m(([r,x])=>(x.z.hl[1]-x.z.hl[2])/r.z.F*100),m(([r,x])=>Math.abs(x.px/r.px-1)*100)]};
  $('gs').innerHTML='<thead><tr><th>'+CT[cat]+'</th><th>天數</th><th>隔日高低差</th><th>隔日漲跌幅度</th></tr></thead><tbody>'+[['市場 Flip 之上','fl',true],['市場 Flip 之下','fl',false],['剔除後 Flip 之上','fx',true],['剔除後 Flip 之下','fx',false]].map(x=>'<tr><td>'+x[0]+'</td>'+g(x[1],x[2]).map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</tbody>'}
 gstat();
-snap(D[D.length-1]);$('a').value=P[1][1];$('b').value=MAX;run();
+const Q=/*STUDY*/;{const vd=(p,m)=>m<20?'樣本少':p<.05/8?'有差異':p<.05?'待觀察':'不明顯',pc=v=>v==null?'—':sg(v,n2)+'%',E=Q.e,X=E.slice(1),hit=X.filter(x=>x.c>=20&&(x.pr<.05/8||x.pv<.05/8)),wt=X.filter(x=>x.c>=20&&!hit.includes(x)&&(x.pr<.05||x.pv<.05)),sm=X.filter(x=>x.c&&x.c<20&&(x.pr<.05/8||x.pv<.05/8));
+$('ql').textContent=(hit.length?'與其他日子有差異：'+hit.map(x=>x.n+'（'+[x.pr<.05/8?'漲跌':'',x.pv<.05/8?'波幅':''].filter(Boolean).join('、')+'）').join('；'):'樣本足夠的情況，都看不出與其他日子有明顯差異')+(wt.length?'。待觀察：'+wt.map(x=>x.n+'（'+[x.pr<.05?'漲跌':'',x.pv<.05?'波幅':''].filter(Boolean).join('、')+'）').join('；'):'')+(sm.length?'。樣本不足 20 天、但差異較大：'+sm.map(x=>x.n+'（'+[x.pr<.05/8?'漲跌':'',x.pv<.05/8?'波幅':''].filter(Boolean).join('、')+'）').join('；'):'')+'。';
+$('qe').innerHTML='<thead><tr><th>當天情況</th><th>隔日漲跌</th><th class="hm">上漲比例</th><th>隔日波幅</th><th>與其他日子</th></tr></thead><tbody>'+E.map((x,i)=>`<tr class="${i?'':'now'}"><td>${x.n}<small>${x.c} 天</small></td><td>${pc(x.r)}<small>開到收</small><small>${pc(x.o)}</small></td><td class="hm">${x.w==null?'—':x.w+'%'}</td><td>${x.v==null?'—':n2(x.v)+'%'}${x.m?`<small>近期 ${n2(x.m)} 倍</small>`:''}</td><td>${!i?'—':x.c?`<small>漲跌 ${vd(x.pr,x.c)}</small><small>波幅 ${vd(x.pv,x.c)}</small>`:'—'}</td></tr>`).join('')+'</tbody>';
+const G=Q.a.g,f=Q.a.f,H1=G[0];$('al').textContent=(H1.c?`可信度高的推估，後來平均有 ${n1(H1.s)}% 的口數維持不變`:'尚無可比較的資料')+(f.c?`；剔除後 Flip 的修正幅度中位數${f.m<1?'不到 1':'約 '+n0(f.m)} 點，九成在 ${n0(f.p)} 點內`:'')+'。';
+$('qa').innerHTML='<thead><tr><th>當天可信度</th><th>筆數</th><th>口數<br>維持不變</th><th>九成以上<br>不變</th><th>平均履約價<br>修正</th></tr></thead><tbody>'+G.map(x=>`<tr><td>${CF[x.g]}</td><td>${x.c}</td>${x.c?`<td>${n1(x.s)}%</td><td>${x.h}%</td><td>${n0(x.k)} 點</td>`:'<td>—</td><td>—</td><td>—</td>'}</tr>`).join('')+'</tbody>'}
+snap(D[D.length-1]);$('a').value=P[1][1];$('b').value=MAX;run();if(H0){try{history.replaceState(null,'',H0)}catch(_){}goto(H0)}
 </script>
 </body>
 </html>

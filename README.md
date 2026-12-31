@@ -37,6 +37,8 @@
 | `pipeline/taifex.py` | 期交所下載與整理 |
 | `pipeline/infer.py` | 履約價反推與可信度 |
 | `pipeline/gamma.py` | Gamma Flip 計算 |
+| `pipeline/study.py` | 驗證頁：隔日表現統計、首次推估與後來結果的差距 |
+| `data/first.json` | 每天首次公布的推估，寫入後不再修改（2026/12/30 以前為重演） |
 | `pipeline/txo_gex.py` | 取自 TXO_Gamma_Flip，維持口徑一致 |
 | `pipeline/checks.py` | 發布前檢查 |
 | `pipeline/update.py`、`build.py` | 主流程、產生網頁 |

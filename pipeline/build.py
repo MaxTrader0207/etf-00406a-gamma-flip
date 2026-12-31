@@ -3,6 +3,8 @@ import json
 import os
 from statistics import median
 
+from . import study
+
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
@@ -31,40 +33,40 @@ def stats(records):
     }
 
 
-def render(records, gammas, expiry, updated):
+def render(records, gammas, expiry, first, updated):
     j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
     slim = [{k: v for k, v in r.items() if k not in ("u", "ft")} for r in records]
-    pos, gam, day, base = (_read(x + ".html") for x in ("positions", "gamma", "insight", "base"))
+    pos, gam, day, chk, base = (_read(x + ".html") for x in ("positions", "gamma", "insight", "study", "base"))
     pages = {
         "index.html": {
             "TITLE": "00406A 期貨與選擇權留倉", "OTHER": '<a href="gamma.html">Gamma Flip 獨立版</a>',
-            "BODY": _read("tabs.html").replace("{{POSITIONS}}", pos).replace("{{GAMMA}}", gam).replace("{{INSIGHT}}", day)},
+            "BODY": _read("tabs.html").replace("{{POSITIONS}}", pos).replace("{{GAMMA}}", gam).replace("{{INSIGHT}}", day).replace("{{STUDY}}", chk)},
         "gamma.html": {
             "TITLE": "00406A × Gamma Flip", "OTHER": '<a href="index.html">留倉 Dashboard</a>',
-            "BODY": day + gam + '<details class="old" id="od"><summary>留倉部位：履約價、市值、權利金與明細</summary>\n' + pos + "</details>\n"},
+            "BODY": day + gam + chk + '<details class="old" id="od"><summary>留倉部位：履約價、市值、權利金與明細</summary>\n' + pos + "</details>\n"},
     }
     out = {}
     for name, v in pages.items():
         html = base
-        for k, x in {**v, **stats(records), "UPDATED": updated}.items():
+        for k, x in {**v, **stats(records), "UPDATED": updated, "REPLAY": "2026/12/30"}.items():
             html = html.replace("{{" + k + "}}", str(x))
         left = html.find("{{")
         if left >= 0:
             raise ValueError(f"{name} 有未填的欄位：{html[left:left + 30]}")
-        out[name] = html.replace("/*DATA*/", j(slim)).replace("/*GAMMA_DATA*/", j(gammas)).replace("/*EXPIRY*/", j(expiry))
+        out[name] = html.replace("/*DATA*/", j(slim)).replace("/*GAMMA_DATA*/", j(gammas)).replace("/*EXPIRY*/", j(expiry)).replace("/*STUDY*/", j(study.summary(records, gammas, first)))
     return out
 
 
-def site(records, gammas, expiry, updated):
+def site(records, gammas, expiry, first, updated):
     if [r["d"] for r in records] != sorted({r["d"] for r in records}) or len(records) != len(gammas):
         raise ValueError("日期重複、未排序，或兩份資料長度不同")
     docs = os.path.join(ROOT, "docs")
     os.makedirs(docs, exist_ok=True)
-    for name, html in render(records, gammas, expiry, updated).items():
+    for name, html in render(records, gammas, expiry, first, updated).items():
         with open(os.path.join(docs, name), "w", encoding="utf-8") as f:
             f.write(html)
 
 
 if __name__ == "__main__":
     load = lambda n: json.load(open(os.path.join(ROOT, "data", n), encoding="utf-8"))
-    site(load("positions.json"), load("gamma.json"), load("expiry.json"), load("status.json")["updated"])
+    site(load("positions.json"), load("gamma.json"), load("expiry.json"), load("first.json"), load("status.json")["updated"])
