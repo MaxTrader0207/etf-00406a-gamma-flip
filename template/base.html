@@ -14,7 +14,7 @@ main{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
 h1{font-size:22px;line-height:1.35;margin:0 0 4px;text-wrap:balance}
 h2{font-size:16px;margin:0}
 p{margin:0}.sub{color:var(--ink2);font-size:13px}
-.bar{background:var(--page);padding:12px 0;margin-top:8px;border-bottom:1px solid var(--grid)}
+.bar{padding:18px 0 14px;margin-top:22px;border-top:2px solid var(--axis)}.bar .dates{margin-top:10px}
 .dates{display:flex;gap:8px;align-items:end}
 .dates label{flex:1;min-width:0;max-width:190px;font-size:12px;color:var(--ink2)}
 input[type=date]{display:block;width:100%;min-width:0;height:44px;margin-top:2px;padding:0 8px;font:inherit;font-size:16px;color:var(--ink);background:var(--surf);border:1px solid var(--axis);border-radius:8px;-webkit-appearance:none;appearance:none}
@@ -50,8 +50,8 @@ td.l,th.l{text-align:left}
 .ext{margin-top:10px;border-top:1px solid var(--grid);overflow-x:auto}
 .notes{margin-top:14px}.notes li{margin:6px 0}.notes ul{padding-left:20px;margin:8px 0 0;font-size:14px}
 a{color:var(--s1)}
-#res[hidden]{display:none}
-@media(min-width:760px){.bar{position:sticky;top:0;z-index:5}.kpi{grid-template-columns:repeat(6,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:26px}.tile b{font-size:22px}}
+[hidden]{display:none!important}
+@media(min-width:760px){.kpi{grid-template-columns:repeat(6,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:26px}.tile b{font-size:22px}}
 @media(max-width:360px){.tile b{font-size:21px}}
 .dir{display:inline-block;font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:6px;padding:0 6px;line-height:20px;white-space:nowrap}
 .up{color:var(--up)}.dn{color:var(--dn)}
@@ -93,20 +93,34 @@ details.nt{background:var(--surf);border:1px solid var(--bd);border-radius:12px;
 .tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;height:46px;padding:0 16px;font-size:16px;color:var(--ink2);margin-bottom:-1px}
 .tabs button[aria-selected=true]{color:var(--ink);font-weight:650;border-bottom-color:var(--s1)}[role=tabpanel][hidden]{display:none}
 .late{margin-top:10px;padding:10px 12px;border:1px solid var(--axis);border-left:4px solid var(--s4);border-radius:8px;background:var(--surf);font-size:14px}
+.daybar{position:sticky;top:0;z-index:6;display:flex;gap:8px;padding:8px 0;margin-top:6px;background:var(--page)}
+.daybar button{height:44px;min-width:48px;padding:0 12px}#pv,#nx{font-size:20px}.daybar select{flex:1;min-width:0;max-width:260px;font-weight:650;text-align:center;text-align-last:center}.daybar button:disabled{opacity:.35;cursor:default}
+.dc{background:var(--surf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:4px 0 0}
+.dc h2 .sub{font-weight:400;margin-left:8px}.dc .big{font-size:24px;line-height:1.35;font-weight:680;margin:8px 0 4px;text-wrap:balance}.dc .big2{font-size:16px;font-weight:600;text-wrap:balance}
+.dc dl{margin:12px 0 0;display:grid;grid-template-columns:76px minmax(0,1fr);font-size:14px;font-variant-numeric:tabular-nums}
+.dc dt,.dc dd{margin:0;padding:8px 0;border-top:1px solid var(--grid)}.dc dt{color:var(--ink2)}.dc dd div+div{margin-top:3px}
+.kpi{margin-top:14px}
+@media(min-width:760px){.dc .big{font-size:28px}.dc dl{grid-template-columns:110px minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <main>
 <header>
 <h1>{{TITLE}}</h1>
-<p class="sub">主動中信台灣收益｜資料期間 <span id="cov"></span></p>
-<p class="sub">更新時間 {{UPDATED}}（台北）｜{{OTHER}}</p>
+<p class="sub">主動中信台灣收益｜更新時間 {{UPDATED}}（台北）｜{{OTHER}}</p>
 <p class="late" id="late" role="status" hidden></p>
-<div class="key"><div><i class="sr a">投信官網</i>中信投信每日「投資組合」頁，含直接加減乘除的結果</div><div><i class="sr t">期交所</i>臺灣期貨交易所每日盤後資料</div><div><i class="sr e">推估</i>用上面兩個來源計算或反推，不是官方揭露</div></div>
 </header>
 <noscript><p style="margin-top:16px">這份檔案需要 JavaScript。若在檔案預覽中看到這行字，請改用 Safari 或 Chrome 開啟。</p></noscript>
 
-<div class="bar">
+<div class="daybar" role="group" aria-label="切換日期"><button id="pv" aria-label="前一交易日">‹</button><select id="ds" aria-label="選擇交易日"></select><button id="nx" aria-label="後一交易日">›</button><button id="lt">最新</button></div>
+<section class="dc" aria-label="當日結論" aria-live="polite"><h2>當日結論<span class="sub" id="dn"></span></h2><p class="big" id="dh"></p><p class="big2" id="gh"></p><dl id="dl"></dl></section>
+
+<div id="res">
+{{BODY}}</div>
+
+<div class="bar" id="bar">
+<h2>期間走勢與明細</h2>
+<p class="sub">只影響以下圖表與表格，不影響當日結論。可查 <span id="cov"></span></p>
 <div class="dates">
 <label>起日<input type="date" id="a"></label>
 <label>迄日<input type="date" id="b"></label>
@@ -115,10 +129,8 @@ details.nt{background:var(--surf);border:1px solid var(--bd);border-radius:12px;
 <p id="msg" role="status"></p>
 </div>
 
-<div id="res">
-{{BODY}}</div>
-
-<details class="nt"><summary>資料來源</summary>
+<details class="nt"><summary>資料來源與標記</summary>
+<div class="key"><div><i class="sr a">投信官網</i>中信投信每日「投資組合」頁，含直接加減乘除的結果</div><div><i class="sr t">期交所</i>臺灣期貨交易所每日盤後資料</div><div><i class="sr e">推估</i>用上面兩個來源計算或反推，不是官方揭露</div></div>
 <ul>
 <li><i class="sr a">投信官網</i><a href="https://www.ctbcinvestments.com.tw/Etf/00682450/Combination" target="_blank" rel="noopener">00406A 投資組合</a>：各合約口數、權重、保證金、淨資產、淨值。</li>
 <li><i class="sr t">期交所</i><a href="https://www.taifex.com.tw/cht/3/optDailyMarketView" target="_blank" rel="noopener">選擇權每日行情</a>：各履約價的結算價、成交量、未平倉量。</li>
@@ -170,10 +182,11 @@ const D=RAW.map(r=>{
 const $=i=>document.getElementById(i),n0=x=>(Math.round(x)||0).toLocaleString('en-US'),n1=x=>x.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}),n2=x=>x.toFixed(2).replace('-','−');
 const sl=d=>d.replace(/-/g,'/'),md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
 const sg=(x,f)=>(x>0?'+':x<0?'−':'±')+f(Math.abs(x));
-const MIN=D[0].d,MAX=D[D.length-1].d;const TABS=!!document.getElementById('tP');let S=[],view=1,H=[],B=[];
+const MIN=D[0].d,MAX=D[D.length-1].d;const TABS=!!document.getElementById('tP');let S=[],view=1,H=[],B=[],day=null;
 $('cov').textContent=sl(MIN)+'–'+sl(MAX)+'，共 '+D.length+' 個交易日';
 {const n=Math.floor((Date.now()+288e5)/864e5)-Date.parse(MAX+'T00:00:00Z')/864e5;if(n>5){$('late').hidden=false;$('late').textContent=`資料停在 ${sl(MAX)}，已 ${n} 天沒有更新。可能遇到連假，或自動更新發生問題。`}}
 const shift=(m,w)=>{const t=new Date(MAX+'T00:00:00Z');if(w)t.setUTCDate(t.getUTCDate()-w);else t.setUTCMonth(t.getUTCMonth()-m);const s=t.toISOString().slice(0,10);return s<MIN?MIN:s};
+const WD=d=>'日一二三四五六'[new Date(d+'T00:00:00Z').getUTCDay()];
 const P=[['近 1 週',shift(0,7)],['近 1 月',shift(1)],['近 3 月',shift(3)],['全部',MIN]];
 P.forEach(([t,s],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('a').value=s;$('b').value=MAX;run()};$('pre').append(b)});
 ['a','b'].forEach(i=>{$(i).min=MIN;$(i).max=MAX;$(i).addEventListener('change',run)});
@@ -200,7 +213,8 @@ function chart(id,o,S=globalThis.S0){
  else o.s.forEach(s=>{let d='',pen=0,last;S.forEach((r,i)=>{const v=s.v(r);if(v==null){pen=0;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=1;last=[x(i),y(v)]});if(!last)return;
   g+=`<path d="${d}" fill="none" stroke="var(--${s.c})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="4" fill="var(--${s.c})" stroke="var(--surf)" stroke-width="2"/>`});
  if(o.vm!=null){const X=L+pw*o.vm;g+=`<line x1="${X}" x2="${X}" y1="${T}" y2="${HH-Bt}" stroke="var(--ink)" stroke-dasharray="4 3"/>`}
- el.innerHTML=`<svg viewBox="0 0 ${W} ${HH}" height="${HH}" role="img" aria-label="${o.n}，數值見下方明細表">${g}<line class="x" y1="${T}" y2="${HH-Bt}" stroke="var(--ink2)" stroke-dasharray="3 3" visibility="hidden"/></svg><div class="tip"></div>`;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${HH}" height="${HH}" role="img" aria-label="${o.n}，數值見下方明細表">${g}<line class="dm" y1="${T}" y2="${HH-Bt}" stroke="var(--ink)" stroke-dasharray="4 3" visibility="hidden"/><line class="x" y1="${T}" y2="${HH-Bt}" stroke="var(--ink2)" stroke-dasharray="3 3" visibility="hidden"/></svg><div class="tip"></div>`;
+ el._mk=S[0].d?d=>{const l=el.querySelector('.dm'),i=S.findIndex(r=>r.d===d);l.setAttribute('visibility',i<0?'hidden':'visible');if(i>=0){l.setAttribute('x1',x(i));l.setAttribute('x2',x(i))}}:null;if(el._mk&&day)el._mk(day.d);
  const tip=el.querySelector('.tip'),xl=el.querySelector('.x');
  const mv=e=>{const bx=el.getBoundingClientRect(),px=(e.clientX-bx.left)*W/bx.width,i=Math.max(0,Math.min(n-1,Math.floor((px-L)/st))),r=S[i];
   xl.setAttribute('x1',x(i));xl.setAttribute('x2',x(i));xl.setAttribute('visibility','visible');
@@ -218,13 +232,37 @@ const N=['期貨','週三到期買權','週五到期買權','月選買權'],K=['
 const lg=(id,s)=>$(id).innerHTML=s.map(z=>`<span><i class="${z.ln||''}" style="background:var(--${z.c})"></i>${z.n}</span>`).join('');
 const s0=N.map((n,i)=>({n,c:K[i],v:by(i,'ex')}));
 lg('l8',[{n:'00406A 推估',c:'s1'},{n:'全體投信',c:'ink',ln:'ln'}]);lg('l4',[{n:'平均履約價',c:'s2',ln:'ln'},{n:'台指期結算價',c:'s1',ln:'ln'}]);lg('l0',[...s0,{n:'淨額',c:'ink',ln:'ln'}]);lg('l1',[{n:'近月',c:'s1'},{n:'次月',c:'s1b'}]);lg('l2',s0.slice(1));
-const M=[['契約市值','no','（億元）'],['方向市值','ex','（億元）'],['口數','l','（口）']];let mode=0,day=null,pick=null;
+const M=[['契約市值','no','（億元）'],['方向市值','ex','（億元）'],['口數','l','（口）']];let mode=0,pick=null;
 M.forEach(([t],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{mode=i;comp()};$('md').append(b)});$('md').className='seg';
 function comp(){const k=M[mode][1],f=mode===2?lots:yi;
  [...$('md').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));document.querySelectorAll('.u').forEach(u=>u.textContent=M[mode][2]);
  chart('c1',{n:'期貨多單'+M[mode][0],bar:1,zero:1,L:48,s:[{n:'近月',c:'s1',v:fm('近月',k)},{n:'次月',c:'s1b',v:fm('次月',k)}],f,t:neg,x:r=>'合計 '+f(sum(r.C.filter(c=>c.fu),c=>c[k]))});
  chart('c2',{n:'賣出買權'+M[mode][0],bar:1,zero:1,L:48,s:[1,2,3].map(g=>({n:N[g],c:K[g],v:by(g,k)})),f,t:neg,x:r=>'合計 '+f(sum(r.C.filter(c=>!c.fu),c=>c[k]))})}
-function snap(r){day=r;gday(r);const i=S.indexOf(r),p=D[D.indexOf(r)-1];$('sd').textContent=sl(r.d);$('pv').disabled=i<=0;$('nx').disabled=i>=S.length-1;
+const nz=v=>n1(Math.abs(v)),cn=c=>c.fu?'台指期':+c.ym.slice(4)+' 月'+(c.g===3?'月選':c.ty);
+const due=c=>{const w=c.c==='TXO'||c.fu?[3,3]:c.g===1?[3,+c.c[2]]:[5,'UVXYZ'.indexOf(c.c[2])+1],f=new Date(Date.UTC(+c.ym.slice(0,4),+c.ym.slice(4)-1,1)).getUTCDay();return c.ym.slice(0,4)+'-'+c.ym.slice(4)+'-'+String(1+(w[0]-f+7)%7+7*(w[1]-1)).padStart(2,'0')};
+const upx=z=>z.df?(z.df>=z.F?`指數再漲 ${n1((z.df/z.F-1)*100)}% 到約 ${n0(z.df)}，期貨與選擇權合計由多翻空`:`指數已高於淨多頭歸零價 ${n0(z.df)}，期貨與選擇權合計偏空`):z.nd<0?'±8% 內，期貨與選擇權合計都偏空':z.cap?'指數漲 8% 以內，期貨與選擇權合計仍偏多':'期貨口數足以抵銷全部賣出買權，指數再漲也不會翻空';
+function concl(r,p){const k=D.indexOf(r),z=r.z,q=p&&p.C.length?p:null,E=[],w=v=>v>0?'偏多':'偏空';
+ $('dn').textContent=`${sl(r.d)}（${WD(r.d)}）`;
+ if(!r.C.length)$('dh').textContent='官方當天未列期貨與選擇權部位';
+ else{const x=q?Math.abs(r.net)-Math.abs(q.net):0;$('dh').innerHTML=`<span class="${r.net>0?'up':'dn'}">${r.net>0?'▲':'▼'} 淨${w(r.net)} ${nz(r.net)} 億</span>`+(!q?'':r.net*q.net<0?`，由${w(q.net).slice(1)}翻${w(r.net).slice(1)}`:`，比前一日${x>=0?'增加':'減少'} ${nz(x)} 億`);
+  let s=1;while(k-s>=0&&D[k-s].net*r.net>0)s++;const L=D.slice(Math.max(0,k-19),k+1).filter(y=>y.C.length);
+  E.push(['方向',`占淨資產 ${n2(r.nw)}%${L.length>1?`（近 ${L.length} 日平均 ${n2(sum(L,y=>y.nw)/L.length)}%）`:''}`,...(s>1?[`連續${w(r.net)} ${s} 天`]:[])]);
+  const dl=(a,b)=>q?(a===b?'，與前一日相同':`，較前日 ${sg(a-b,n0)}`):'';
+  E.push(['期貨',r.fl?`多單 ${lots(r.fl)}${dl(r.fl,q&&q.fl)}`:'沒有期貨部位']);
+  E.push(['賣出買權',r.ol?`${lots(r.ol)}${dl(r.ol,q&&q.ol)}`:'沒有選擇權部位',...(r.ak?[`平均履約價 ${n0(r.ak)}，台指期${r.px>=r.ak?'高出':'低了'} ${n1(Math.abs(r.px/r.ak-1)*100)}%，平均為${r.px>=r.ak?'價內':'價外'}`]:[])]);
+  const M=[];if(!q)M.push(p?'前一交易日官方未列部位，無法比較':'資料第一天，無法比較');else{
+   r.C.forEach(c=>{const o=q.C.find(y=>y.k===c.k),nk=c.fu?'':[...c.q].filter(y=>!(o&&o.q.some(v=>v.k===y.k))).map(y=>n0(y.k)).join('、');
+    if(!o)M.push(c.fu?`新增 ${c.k} 期貨 ${lots(c.l)}`:`新增 ${cn(c)}買權 ${lots(c.l)}，履約價約 ${nk}`);else if(!c.fu&&c.l!==o.l)M.push(`${c.l>o.l?'加碼':'減碼'} ${cn(c)}買權 ${n0(Math.abs(c.l-o.l))} 口${c.l>o.l&&nk?`，新履約價約 ${nk}`:''}`)});
+   q.C.filter(c=>!r.C.some(y=>y.k===c.k)).forEach(c=>M.push(`${due(c)<=r.d?'到期':'平倉'}：${c.fu?c.k+' 期貨':cn(c)+'買權'} ${lots(c.l)}`));if(!M.length)M.push(r.fl!==q.fl?'選擇權口數沒有變化':'口數沒有變化')}
+  E.push(['當日異動',...M])}
+ const lv=(v,t)=>`${t} ${n0(v)}（${pt(v,z.F)}）`;
+ E.push(['關鍵價位',`台指期 ${n0(z.F)}`,z.fl?lv(z.fl,'市場 Flip'):'±8% 內沒有市場 Flip',...(r.ol?[z.fx?lv(z.fx,'剔除基金後 Flip'):'剔除基金後，±8% 內沒有 Flip']:[])]);
+ if(r.ol)E.push(['上漲影響',upx(z)],['可信度',`履約價與 Gamma 為推估，高可信口數占 ${n0(r.hq)}%`+(r.hq<50?'，僅供參考':''),'淨方向未含基金持有的股票']);
+ $('dl').innerHTML=E.map(([t,...x])=>`<dt>${t}</dt><dd>${x.map(y=>`<div>${y}</div>`).join('')}</dd>`).join('')}
+function tiles(e,p){const s=p&&p.C.length?p:null,ch=(k,f)=>s?'較前一日 '+sg(e[k]-s[k],f)+' 億':'無前日可比';
+ const AA='<i class="sr a">投信官網</i>',EE='<i class="sr e">推估</i>',T=[['期貨契約市值'+AA,n1(e.fe),ch('fe',n1),'多單 '+lots(e.fl)],['買權契約市值'+EE,n1(e.on),ch('on',n1),'賣出 '+lots(e.ol)],['買權方向市值'+AA,n1(e.oe).replace('-','−'),ch('oe',n1),'換算 Delta '+(e.dl?e.dl.toFixed(2):'—')],['權利金市值'+EE,e.pr.toFixed(2),ch('pr',v=>v.toFixed(2)),'占全體投信 '+(e.pr?n1(e.pr/e.ta*100)+'%':'—')],['保證金'+AA,n1(e.mg),ch('mg',n1),'占淨資產 '+n2(e.mp)+'%'],['基金淨資產'+AA,n1(e.aum),ch('aum',n1),'淨值 '+n2(e.nav)]];
+ $('kpi').innerHTML=T.map(t=>`<div class="tile"><span>${t[0]}</span><b>${t[1]}<small>億</small></b><span>${t[3]}</span><span>${t[2]}</span></div>`).join('')}
+function snap(r){day=r;const i=D.indexOf(r),p=D[i-1];$('ds').value=r.d;$('pv').disabled=i<=0;$('nx').disabled=$('lt').disabled=i>=D.length-1;document.querySelectorAll('.sd').forEach(e=>e.textContent=sl(r.d));concl(r,p);tiles(r,p);gday(r);document.querySelectorAll('.plot').forEach(e=>e._mk&&e._mk(r.d));
  const old=p?p.C.filter(c=>!r.C.some(z=>z.k===c.k)):[];
  $('cl').innerHTML=(r.C.length?r.C.map(c=>{const q=p&&p.C.find(z=>z.k===c.k);
   return`<li><div class="n">${c.fu?'台指期貨 '+c.ty:c.ty+' 買權'}</div><div class="r n">${sgn(c.ex)}</div><div class="m">${c.k}｜${c.fu?'買進':'賣出'} ${lots(c.l)}</div><div class="r">${chip(c.ex)}</div><div class="m">契約市值 ${yi(c.no)}${c.dl?'｜權重換算 Delta '+c.dl.toFixed(2):''}</div><div class="r m">占淨資產 ${n2(c.w)}%</div><div class="m">${p?(q?'口數較前日 '+sg(c.l-q.l,n0):'新增合約'):''}</div><div class="r m">${q?'市值較前日 '+sg(c.ex-q.ex,n1)+' 億':''}</div>${c.fu?'':stk(c,q)}</li>`}).join('')
@@ -233,7 +271,8 @@ function snap(r){day=r;gday(r);const i=S.indexOf(r),p=D[D.indexOf(r)-1];$('sd').
 function stk(c,q){const m=new Map((q?q.q:[]).map(z=>[z.k,z.l])),R=c.q.map(z=>{const o=m.get(z.k)||0;m.delete(z.k);return`<tr><td>${n0(z.k)}</td><td>${n0(z.l)}</td><td>${sg(z.l-o,n0)}</td><td>${n0(z.oi)}</td><td>${z.s}</td><td>${z.p.toFixed(2)}</td></tr>`}).join('');
  return`<div class="st"><div style="margin-bottom:4px">${cft(c)} <span class="m">權利金市值約 ${y2(c.p)}</span></div><table><thead><tr><th>履約價<i class="sr e">推估</i></th><th>口數<i class="sr e">推估</i></th><th>增減<i class="sr e">推估</i></th><th>未平倉<i class="sr t">期交所</i></th><th>結算價<i class="sr t">期交所</i></th><th>市值(億)<i class="sr e">推估</i></th></tr></thead><tbody>${R}</tbody></table>${m.size?`<div class="m">較前日已無部位：${[...m].map(([k,l])=>n0(k)+'（'+n0(l)+' 口）').join('、')}</div>`:''}</div>`}
 const sgn=v=>sg(v,n1)+' 億';
-$('pv').onclick=()=>snap(S[S.indexOf(day)-1]);$('nx').onclick=()=>snap(S[S.indexOf(day)+1]);
+$('pv').onclick=()=>snap(D[D.indexOf(day)-1]);$('nx').onclick=()=>snap(D[D.indexOf(day)+1]);$('lt').onclick=()=>snap(D[D.length-1]);
+{const m=new Map;[...D].reverse().forEach(r=>{const k=r.d.slice(0,7);m.set(k,(m.get(k)||'')+`<option value="${r.d}">${sl(r.d)}（${WD(r.d)}）</option>`)});$('ds').innerHTML=[...m].map(([k,o])=>`<optgroup label="${+k.slice(0,4)} 年 ${+k.slice(5)} 月">${o}</optgroup>`).join('');$('ds').onchange=()=>snap(D.find(r=>r.d===$('ds').value))}
 const nm=c=>c.k+(c.fu?' 期貨':' '+OT[c.c][0]+'買權');
 function agg(){const m=new Map;S.forEach(r=>r.C.forEach(c=>{let z=m.get(c.k);if(!z)m.set(c.k,z={k:c.k,c,h:[]});z.h.push([r,c])}));return[...m.values()].reverse()}
 function one(){const z=agg().find(z=>z.k===pick);if(!z){$('c7').innerHTML='';$('ci').textContent='此期間沒有部位';return}
@@ -241,8 +280,8 @@ function one(){const z=agg().find(z=>z.k===pick);if(!z){$('c7').innerHTML='';$('
  $('ci').innerHTML=`${chip(l.ex)} 期間內留倉 ${T.length} 天（${md(T[0].d)}–${md(T[T.length-1].d)}），最高 ${lots(h.c.l)}（${md(h.d)}）`;
  chart('c7',{n:nm(l)+'方向市值',bar:1,zero:1,L:48,s:[{n:'方向市值',c:K[l.g],v:r=>r.c.ex}],f:sgn,t:neg,x:r=>lots(r.c.l)+'｜契約市值 '+yi(r.c.no)},T)}
 $('sel').onchange=()=>{pick=$('sel').value;one()};
-function draw(){globalThis.S0=S;
- if(TABS){if(!$("pG").hidden){ghist();gday(day)}if($("pP").hidden)return}else{ghist();if(!$("od").open)return}
+function draw(){globalThis.S0=S;if(!S.length)return;
+ if(TABS){if(!$("pG").hidden)ghist();if($("pP").hidden)return}else{ghist();if(!$("od").open)return}
  chart('c0',{n:'每日多空方向市值',bar:1,zero:1,h:270,L:48,s:s0,line:r=>r.net,f:sgn,t:neg,x:r=>`<b>淨額 ${sgn(r.net)} ${dt(r.net)}</b>`,click:snap});
  comp();one();
  chart('c8',{n:'推估權利金市值與全體投信總額',bar:1,zero:1,h:230,L:48,s:[{n:'00406A 推估',c:'s1',v:r=>r.pr}],line:r=>r.ta,f:y2,t:v=>v,x:r=>`<div>全體投信 ${y2(r.ta)}</div>占比 ${r.pr?n1(r.pr/r.ta*100)+'%':'—'}`,click:snap});
@@ -256,17 +295,13 @@ function run(){
  if(!a||!b)m='請選擇起日與迄日。';
  else if(a>b)m='起日晚於迄日，請重新選擇。';
  else{S=D.filter(r=>r.d>=a&&r.d<=b);if(!S.length)m='這段期間沒有交易日資料，可查詢 '+sl(MIN)+' 到 '+sl(MAX)+'。'}
- $('res').hidden=!S.length;if(!S.length){$('msg').textContent=m;return}
- const s=S[0],e=S[S.length-1],o1=S.length===1;
- $('msg').textContent=`${sl(s.d)} 到 ${sl(e.d)}，共 ${S.length} 個交易日`;
+ document.querySelectorAll('.rng').forEach(e=>e.hidden=!S.length);if(!S.length){$('msg').textContent=m;return}
+ const s=S[0],e=S[S.length-1];
  const up=S.filter(r=>r.net>0).length,dn=S.filter(r=>r.net<0).length;
- $('net').innerHTML=`<span class="sub">期貨＋選擇權淨方向（${sl(e.d)}）</span><b>${sgn(e.net)}<small>占淨資產 ${n2(e.nw)}%</small></b>${chip(e.net)} <span class="sub">${o1?'':`期間偏多 ${up} 天、偏空 ${dn} 天，平均占淨資產 ${n2(sum(S,r=>r.nw)/S.length)}%`}</span>`;
- const ch=(x,f,u)=>o1?'單日資料':'較期初 '+sg(x,f)+u;
- const AA='<i class="sr a">投信官網</i>',EE='<i class="sr e">推估</i>',T=[['期貨契約市值'+AA,n1(e.fe),'億',ch(e.fe-s.fe,n1,' 億'),'多單 '+lots(e.fl)],['買權契約市值'+EE,n1(e.on),'億',ch(e.on-s.on,n1,' 億'),'賣出 '+lots(e.ol)],['買權方向市值'+AA,n1(e.oe).replace('-','−'),'億',ch(e.oe-s.oe,n1,' 億'),'換算 Delta '+(e.dl?e.dl.toFixed(2):'—')],['權利金市值'+EE,e.pr.toFixed(2),'億',ch(e.pr-s.pr,v=>v.toFixed(2),' 億'),'占全體投信 '+(e.pr?n1(e.pr/e.ta*100)+'%':'—')],['保證金'+AA,n1(e.mg),'億',ch(e.mg-s.mg,n1,' 億'),'占淨資產 '+n2(e.mp)+'%'],['基金淨資產'+AA,n1(e.aum),'億',ch(e.aum-s.aum,n1,' 億'),'淨值 '+n2(e.nav)]];
- $('kpi').innerHTML=T.map(t=>`<div class="tile"><span>${t[0]}</span><b>${t[1]}<small>${t[2]}</small></b><span>${t[4]}</span><span>${t[3]}</span></div>`).join('');
+ $('msg').textContent=`${sl(s.d)} 到 ${sl(e.d)}，共 ${S.length} 個交易日｜偏多 ${up} 天、偏空 ${dn} 天，平均占淨資產 ${n2(sum(S,r=>r.nw)/S.length)}%`;
  const A=agg();if(!A.some(z=>z.k===pick))pick=A.length?A.find(z=>z.c.fu)?.k||A[0].k:null;
  $('sel').innerHTML=A.map(z=>`<option value="${z.k}"${z.k===pick?' selected':''}>${nm(z.c)}</option>`).join('');
- snap(e);draw();tbl();
+ draw();tbl();
 }
 view=4;const KP=[[],[0,2,7,9,18],[0,2,4,6,10],[0,5,6,7,10],[0,2,3,5,11]];let ZZ=[];const SR={a:'<i class="sr a">投信官網</i>',t:'<i class="sr t">期交所</i>',e:'<i class="sr e">推估</i>'},SN={a:'投信官網',t:'期交所',e:'推估'};
 function tbl(){
@@ -287,25 +322,20 @@ function tbl(){
 const cl=c=>String(c).replace(/,/g,'').replace(/−/g,'-').replace(/^[+±]/,'').replace('—','');
 $('csv').onclick=()=>{const t='\ufeff'+[H.map((h,i)=>h+'［'+SN[ZZ[i]]+'］'),...B].map(r=>r.map(cl).join(',')).join('\r\n'),u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'})),k=document.createElement('a');k.href=u;k.download=`00406A_${['','每日彙總','逐合約','合約總覽','逐履約價'][view]}_${S[0].d}_${S[S.length-1].d}.csv`;document.body.append(k);k.click();k.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 $('cp').onclick=async()=>{const t=[H.map((h,i)=>h+'［'+SN[ZZ[i]]+'］'),...B].map(r=>r.map(cl).join('\t')).join('\n');let ok=1;try{await navigator.clipboard.writeText(t)}catch(_){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{ok=document.execCommand('copy')}catch(_){ok=0}x.remove()}$('cp').textContent=ok?'已複製':'無法複製';setTimeout(()=>$('cp').textContent='複製',1500)};
-if(TABS){const tab=k=>{for(const x of 'PG'){const on=x===k;$('p'+x).hidden=!on;$('t'+x).setAttribute('aria-selected',String(on));$('t'+x).tabIndex=on?0:-1}if(S.length)draw()};
+const slot=k=>document.querySelector((TABS?'#p'+k+' ':'')+'.slot').append($('bar'));slot('P');
+if(TABS){const tab=k=>{for(const x of 'PG'){const on=x===k;$('p'+x).hidden=!on;$('t'+x).setAttribute('aria-selected',String(on));$('t'+x).tabIndex=on?0:-1}slot(k);if(k==='G')gday(day);draw()};
 for(const x of 'PG'){$('t'+x).onclick=()=>tab(x);$('t'+x).onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const o=x==='P'?'G':'P';tab(o);$('t'+o).focus()}}}
-globalThis.tab=tab}else $('od').addEventListener('toggle',()=>{if($('od').open&&S.length)draw()});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>S.length&&(draw(),gday(day)),120)});
+globalThis.tab=tab}else $('od').addEventListener('toggle',()=>{if($('od').open)draw()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{draw();gday(day)},120)});
 const TT='<i class="sr t">期交所</i>';const GZ=/*GAMMA_DATA*/;D.forEach((r,i)=>r.z=GZ[i]);
 const pt=(v,F)=>sg((v/F-1)*100,n1)+'%',g1=v=>sg(v,n1),fz=v=>v?n0(v):'—';
 const CT={A:'全部合計',W:'週三',F:'週五',M:'月選'};let cat='A';const ZC=(r,k=cat)=>k==='A'?r.z:(r.z.s[k]||null),shp=y=>y&&y.cg?-y.fg/y.cg*100:0;
 Object.entries(CT).forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.onclick=()=>setc(k);$('cs').append(b)});
 function setc(k){cat=k;gcat(day);ghist();gstat()}
-function gday(r){const z=r.z,F=z.F,i=S.indexOf(r),sh=z.cg?-z.fg/z.cg*100:0;
- $('gd').textContent=sl(r.d);$('gp').disabled=i<=0;$('gn').disabled=i>=S.length-1;
+function gday(r){const z=r.z,F=z.F,sh=z.cg?-z.fg/z.cg*100:0;
  const st=(f,g)=>f?F>=f:g>0,a=st(z.fl,z.g),b=st(z.fx,z.gx),w=x=>x?'正 Gamma 區':'負 Gamma 區';
  const nr=(f)=>f&&Math.abs(f/F-1)<.01;
  $('gh').textContent=!r.ol?`市場處於${w(a)}，基金當天沒有選擇權部位`:a===b?(nr(z.fx)&&!nr(z.fl)?`市場處於${w(a)}，但剔除 00406A 後就貼近分界`:`市場處於${w(a)}，剔除 00406A 後仍相同`):`市場處於${w(a)}，但剔除 00406A 後會變成${w(b)}`;
- const li=[z.fl?`台指期 ${n0(F)}，市場 Flip ${n0(z.fl)}，Flip 比現價${F>=z.fl?'低':'高'} ${n1(Math.abs(z.fl/F-1)*100)}%`:`台指期 ${n0(F)}，±8% 內沒有市場 Flip`];
- if(r.ol){li.push(`00406A 賣出的買權占市場買權 Gamma 約 ${n0(sh)}%`+(z.fl&&z.fx?`；剔除後 Flip ${z.fx>=z.fl?'上移':'下移'} ${n0(Math.abs(z.fx-z.fl))} 點到 ${n0(z.fx)}`:z.fx?`；剔除後 Flip 為 ${n0(z.fx)}`:'；剔除後 ±8% 內沒有 Flip'));
-  li.push(z.df?(z.df>=F?`指數再漲 ${n1((z.df/F-1)*100)}% 到約 ${n0(z.df)}，基金的期貨與選擇權合計由多翻空`:`指數已高於淨多頭歸零價 ${n0(z.df)}，期貨與選擇權合計偏空`):z.nd<0?'±8% 內，期貨與選擇權合計都偏空':z.cap?'指數漲 8% 以內，期貨與選擇權合計仍偏多':'期貨口數足以抵銷全部賣出買權，指數再漲也不會翻空');
-  li.push(`履約價推估：高可信口數占 ${n0(r.hq)}%`)}
- $('gl').innerHTML=li.map(t=>`<li>${t}</li>`).join('');
  const V=[];if(z.fl)V.push([z.fl,'市場 Gamma Flip','跌破後進入負 Gamma 區']);if(z.fx&&r.ol)V.push([z.fx,'剔除 00406A 後的 Flip','沒有基金部位時的分界']);
  if(z.df)V.push([z.df,'00406A 淨多頭歸零','以上時期貨與選擇權合計偏空']);if(r.ak)V.push([r.ak,'00406A 平均履約價','依推估口數加權']);
  const tot=z.b.map(x=>[x[0],x[1]+x[2]+x[3]]);const cw=tot.reduce((m,x)=>x[1]>m[1]?x:m,[0,0]),pw=tot.reduce((m,x)=>x[1]<m[1]?x:m,[0,0]),fw=z.b.reduce((m,x)=>x[3]>m[3]?x:m,[0,0,0,0]);
@@ -329,19 +359,18 @@ function gcat(r){const z=ZC(r),F=r.z.F;$('cn').textContent='圖表：'+CT[cat];
  let vm=null;for(let j=0;j<n-1;j++)if(F>=BB[j].x&&F<=BB[j+1].x)vm=(j+.5+(F-BB[j].x)/(BB[j+1].x-BB[j].x))/n;
  chart('g3',{n:CT[cat]+'各履約價 Gamma',bar:1,zero:1,h:250,s:[{n:'其他買權',c:'s1',v:c=>c.o},{n:'00406A 買權',c:'s2',v:c=>c.q},{n:'賣權',c:'s3',v:c=>c.p}],f:sh2,t:ng,xl:c=>n0(c.x),tt:c=>'履約價 '+n0(c.x)+' 附近',vm},BB);
 }
-function ghist(){
+function ghist(){if(!S.length)return;
  chart('g4',{n:'台指期與 Flip',h:260,L:48,s:[{n:'市場 Flip',c:'s1',v:r=>(ZC(r)||{}).fl},{n:'剔除 00406A 後',c:'s2',v:r=>(ZC(r)||{}).fx},{n:'台指期',c:'ink',v:r=>r.z.F}],f:n0,t:n0,click:snap});
  chart('g5',{n:'占市場買權 Gamma',bar:1,zero:1,s:[{n:'占比',c:'s2',v:r=>shp(ZC(r))}],f:v=>n1(v)+'%',t:v=>v,click:snap});
  $('gt').innerHTML='<thead><tr>'+GH.map((h,i)=>`<th${HD(i)}>${h}</th>`).join('')+'</tr></thead><tbody>'+[...S].reverse().map(r=>'<tr>'+grow(r).map((c,i)=>`<td${HD(i)}>${c}</td>`).join('')+'</tr>').join('')+'</tbody>'}
 const HD=i=>[0,1,2,3,8].includes(i)?'':' class="hm"',GH=['日期','台指期','市場Flip','剔除後Flip','Flip差(點)','市場Gamma(億/1%)','剔除後Gamma','00406A Gamma','占買權Gamma%','淨多頭歸零價','淨多頭模型(億)','淨多頭官方(億)','時間價值(億/日)','兩平日波幅%','高可信口數%',...['週三','週五','月選'].flatMap(t=>[t+'Flip',t+'剔除後Flip',t+'Gamma(億/1%)',t+'基金占買權Gamma%'])];
 const grow=r=>{const z=r.z;return[sl(r.d),n0(z.F),fz(z.fl),fz(z.fx),z.fl&&z.fx?sg(z.fx-z.fl,n0):'—',g1(z.g),g1(z.gx),g1(z.fg),z.cg?n1(-z.fg/z.cg*100):'—',fz(z.df),g1(z.nd),g1(r.net),z.th?z.th.toFixed(2):'—',z.be?z.be.toFixed(2):'—',r.hq==null?'—':n0(r.hq),...['W','F','M'].flatMap(k=>{const y=ZC(r,k);return y?[fz(y.fl),fz(y.fx),g1(y.g),n1(shp(y))]:['—','—','—','—']})]};
 $('gcsv').onclick=()=>{const t='\ufeff'+[GH,...[...S].reverse().map(grow)].map(r=>r.map(cl).join(',')).join('\r\n'),u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'})),k=document.createElement('a');k.href=u;k.download=`00406A_GammaFlip_${S[0].d}_${S[S.length-1].d}.csv`;document.body.append(k);k.click();k.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
-$('gp').onclick=()=>snap(S[S.indexOf(day)-1]);$('gn').onclick=()=>snap(S[S.indexOf(day)+1]);
 lg('lg1',[{n:'目前市場',c:'s1',ln:'ln'},{n:'剔除 00406A',c:'s2',ln:'ln'}]);lg('lg3',[{n:'其他買權',c:'s1'},{n:'00406A 買權',c:'s2'},{n:'賣權',c:'s3'}]);lg('lg4',[{n:'市場 Flip',c:'s1',ln:'ln'},{n:'剔除 00406A 後',c:'s2',ln:'ln'},{n:'台指期',c:'ink',ln:'ln'}]);
 function gstat(){const g=(k,u)=>{const v=D.slice(0,-1).map((r,i)=>[r,D[i+1]]).filter(([r])=>{const y=ZC(r);return y&&y[k]&&(r.z.F>=y[k])===u}),m=f=>v.length?n2(sum(v,f)/v.length)+'%':'—';return[v.length,m(([r,x])=>(x.z.hl[1]-x.z.hl[2])/r.z.F*100),m(([r,x])=>Math.abs(x.px/r.px-1)*100)]};
  $('gs').innerHTML='<thead><tr><th>'+CT[cat]+'</th><th>天數</th><th>隔日高低差</th><th>隔日漲跌幅度</th></tr></thead><tbody>'+[['市場 Flip 之上','fl',true],['市場 Flip 之下','fl',false],['剔除後 Flip 之上','fx',true],['剔除後 Flip 之下','fx',false]].map(x=>'<tr><td>'+x[0]+'</td>'+g(x[1],x[2]).map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</tbody>'}
 gstat();
-$('a').value=P[1][1];$('b').value=MAX;run();
+snap(D[D.length-1]);$('a').value=P[1][1];$('b').value=MAX;run();
 </script>
 </body>
 </html>

@@ -1,12 +1,13 @@
-<section class="net" id="net" aria-label="期末淨方向"></section>
-<section class="kpi" id="kpi" aria-label="期末市值"></section>
+<section class="kpi" id="kpi" aria-label="當日市值"></section>
 
 <section class="card wide">
-<div class="hd"><h2>各合約履約價、市值與方向</h2><div class="nav"><button id="pv" aria-label="前一交易日">‹</button><b id="sd"></b><button id="nx" aria-label="後一交易日">›</button></div></div>
+<div class="hd"><h2>各合約履約價、市值與方向</h2><span class="sub sd"></span></div>
 <ul class="cl" id="cl"></ul>
 </section>
 
-<section class="card wide"><h2>每日多空方向市值（億元）<i class="sr a">投信官網</i></h2><p class="sub">0 以上偏多，0 以下偏空；線為相抵後淨額。點圖可切換上方日期</p><div class="lg" id="l0"></div><div class="plot" id="c0"></div></section>
+<div class="slot"></div>
+<div class="rng">
+<section class="card wide"><h2>每日多空方向市值（億元）<i class="sr a">投信官網</i></h2><p class="sub">0 以上偏多，0 以下偏空；線為相抵後淨額。點圖可切換當日結論，直虛線為目前日期</p><div class="lg" id="l0"></div><div class="plot" id="c0"></div></section>
 
 <section class="card wide"><h2>賣出買權的權利金市值（億元）<i class="sr e">推估</i><i class="sr t">期交所</i></h2><p class="sub">長條是反推的 00406A 部位，線是期交所公布的全體投信賣出買權總額。長條應低於線</p><div class="lg" id="l8"></div><div class="plot" id="c8"></div></section>
 <section class="card wide"><h2>平均履約價與台指期<i class="sr e">推估</i><i class="sr t">期交所</i></h2><p class="sub">平均履約價依推估口數加權。台指期高於履約價時，賣出的買權處於價內</p><div class="lg" id="l4"></div><div class="plot" id="c4"></div></section>
@@ -30,3 +31,4 @@
 <p class="sub" id="vn" style="margin-top:8px"></p>
 <div class="tw" tabindex="0" aria-label="留倉明細表格"><table id="tb"></table></div>
 </section>
+</div>
