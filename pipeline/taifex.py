@@ -22,6 +22,24 @@ def contract(row):
     return row[1] + SUFFIX[row[0]]
 
 
+def iso_day(x):
+    """20261230 或 2026/12/30 → 2026-12-30"""
+    s = "".join(c for c in x if c.isdigit())
+    if len(s) != 8:
+        raise ValueError(f"到期日格式不明：{x}")
+    return f"{s[:4]}-{s[4:6]}-{s[6:]}"
+
+
+def held_expiry(rec, market):
+    """當日持有合約的官方到期日。台指期與同月份的月選同一天到期。"""
+    out = {f"{o[0]} {o[1]}": market.expiry.get(contract(o)) for o in rec["o"]}
+    out.update({f"TX {f[1]}": market.expiry.get(f[1]) for f in rec["f"]})
+    lack = [k for k, v in out.items() if not v]
+    if lack:
+        raise RuntimeError(f"{rec['d']} 期交所資料沒有 {lack} 的到期日")
+    return {k: iso_day(v) for k, v in out.items()}
+
+
 def _post(name, form, minimum):
     for k in range(4):
         try:

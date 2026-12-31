@@ -130,10 +130,14 @@ def main(argv=None):
             merged[d], z[d] = r, g
         days = sorted(merged)
         records, gammas = [merged[d] for d in days], [z[d] for d in days]
+        expiry = load("expiry.json")
+        for r in new:
+            expiry.update(taifex.held_expiry(r, market))
         updated = datetime.now(TPE).strftime("%Y-%m-%d %H:%M")
-        build.site(records, gammas, updated)          # 先確認網頁做得出來，再寫資料
+        build.site(records, gammas, expiry, updated)          # 先確認網頁做得出來，再寫資料
         save("positions.json", records)
         save("gamma.json", gammas)
+        save("expiry.json", expiry)
         save("solver_state.json", trim_state(state, days[-1]))
         save("status.json", {"last": days[-1], "updated": updated})
         print(f"完成：更新到 {days[-1]}，新增 {len(new)} 天")

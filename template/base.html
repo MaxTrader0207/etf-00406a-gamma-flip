@@ -101,6 +101,13 @@ details.nt{background:var(--surf);border:1px solid var(--bd);border-radius:12px;
 .dc dt,.dc dd{margin:0;padding:8px 0;border-top:1px solid var(--grid)}.dc dt{color:var(--ink2)}.dc dd div+div{margin-top:3px}
 .kpi{margin-top:14px}
 @media(min-width:760px){.dc .big{font-size:28px}.dc dl{grid-template-columns:110px minmax(0,1fr)}}
+.ins{margin-top:14px}.lead{font-size:14px;font-weight:600;margin-top:8px}.nt2{margin-top:10px}
+.it{margin-top:8px}.it td{white-space:nowrap!important}.it td small{display:block;font-size:12px;color:var(--ink2)}.it tr.now td{background:var(--wash);font-weight:650}
+.rare{display:inline-block;font-size:12px;font-weight:650;border:1px solid var(--s4);border-radius:6px;padding:0 6px;line-height:20px;background:color-mix(in srgb,var(--s4) 16%,transparent)}
+.ex{list-style:none;margin:8px 0 0;padding:0;font-variant-numeric:tabular-nums}.ex li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--grid)}.ex b{font-weight:650}.ex .m{font-size:13px;color:var(--ink2)}.ex .r{text-align:right}
+@media(min-width:760px){.ins .full{grid-column:1/-1}}
+@media(max-width:759px){.it .hm{display:none}#rk td:first-child{white-space:normal!important}}
+@media(max-width:420px){.tabs button{padding:0 8px;font-size:15px}.it{font-size:12.5px}.it td,.it th{padding:8px 4px}}
 </style>
 </head>
 <body>
@@ -156,6 +163,7 @@ details.nt{background:var(--surf);border:1px solid var(--bd);border-radius:12px;
 <li><b>權利金市值</b>＝推估口數×50 元×期交所當日結算價，代表買回這些部位約需的金額，不是收到的權利金，也不是損益。</li>
 <li><b>契約市值</b>＝期貨為官方權重×淨資產；選擇權為口數×50 元×台指期結算價。這是契約規模。</li>
 <li><b>方向市值</b>＝官方權重×淨資產。期貨多單為正，賣出買權為負。</li>
+<li><b>情境試算</b>：用當日收盤的隱含波動率重算 Delta 與 Gamma，與 Gamma Flip 同一套模型。</li>
 <li><b>淨方向</b>＝各合約方向市值相加，大於 0 為偏多，小於 0 為偏空。未含基金持有的股票。</li>
 <li>6/17 為結算日，官方當天未列期貨與選擇權部位，以 0 呈現。</li>
 <li>只列交易日，週末與休市日沒有資料</li>
@@ -165,6 +173,7 @@ details.nt{background:var(--surf);border:1px solid var(--bd);border-radius:12px;
 </main>
 <script>
 const RAW=/*DATA*/;
+const EX=/*EXPIRY*/;
 const OT={TXO:['月選',2],TX1:['第1週週三',0],TX2:['第2週週三',0],TX4:['第4週週三',0],TX5:['第5週週三',0],TXU:['第1週週五',1],TXV:['第2週週五',1],TXX:['第3週週五',1],TXY:['第4週週五',1],TXZ:['第5週週五',1]};
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const D=RAW.map(r=>{
@@ -239,12 +248,13 @@ function comp(){const k=M[mode][1],f=mode===2?lots:yi;
  chart('c1',{n:'期貨多單'+M[mode][0],bar:1,zero:1,L:48,s:[{n:'近月',c:'s1',v:fm('近月',k)},{n:'次月',c:'s1b',v:fm('次月',k)}],f,t:neg,x:r=>'合計 '+f(sum(r.C.filter(c=>c.fu),c=>c[k]))});
  chart('c2',{n:'賣出買權'+M[mode][0],bar:1,zero:1,L:48,s:[1,2,3].map(g=>({n:N[g],c:K[g],v:by(g,k)})),f,t:neg,x:r=>'合計 '+f(sum(r.C.filter(c=>!c.fu),c=>c[k]))})}
 const nz=v=>n1(Math.abs(v)),cn=c=>c.fu?'台指期':+c.ym.slice(4)+' 月'+(c.g===3?'月選':c.ty);
-const due=c=>{const w=c.c==='TXO'||c.fu?[3,3]:c.g===1?[3,+c.c[2]]:[5,'UVXYZ'.indexOf(c.c[2])+1],f=new Date(Date.UTC(+c.ym.slice(0,4),+c.ym.slice(4)-1,1)).getUTCDay();return c.ym.slice(0,4)+'-'+c.ym.slice(4)+'-'+String(1+(w[0]-f+7)%7+7*(w[1]-1)).padStart(2,'0')};
+const due=c=>EX[c.k];
 const upx=z=>z.df?(z.df>=z.F?`指數再漲 ${n1((z.df/z.F-1)*100)}% 到約 ${n0(z.df)}，期貨與選擇權合計由多翻空`:`指數已高於淨多頭歸零價 ${n0(z.df)}，期貨與選擇權合計偏空`):z.nd<0?'±8% 內，期貨與選擇權合計都偏空':z.cap?'指數漲 8% 以內，期貨與選擇權合計仍偏多':'期貨口數足以抵銷全部賣出買權，指數再漲也不會翻空';
 function concl(r,p){const k=D.indexOf(r),z=r.z,q=p&&p.C.length?p:null,E=[],w=v=>v>0?'偏多':'偏空';
  $('dn').textContent=`${sl(r.d)}（${WD(r.d)}）`;
  if(!r.C.length)$('dh').textContent='官方當天未列期貨與選擇權部位';
  else{const x=q?Math.abs(r.net)-Math.abs(q.net):0;$('dh').innerHTML=`<span class="${r.net>0?'up':'dn'}">${r.net>0?'▲':'▼'} 淨${w(r.net)} ${nz(r.net)} 億</span>`+(!q?'':r.net*q.net<0?`，由${w(q.net).slice(1)}翻${w(r.net).slice(1)}`:`，比前一日${x>=0?'增加':'減少'} ${nz(x)} 億`);
+  E.push(['異常提醒',...alerts(r)]);
   let s=1;while(k-s>=0&&D[k-s].net*r.net>0)s++;const L=D.slice(Math.max(0,k-19),k+1).filter(y=>y.C.length);
   E.push(['方向',`占淨資產 ${n2(r.nw)}%${L.length>1?`（近 ${L.length} 日平均 ${n2(sum(L,y=>y.nw)/L.length)}%）`:''}`,...(s>1?[`連續${w(r.net)} ${s} 天`]:[])]);
   const dl=(a,b)=>q?(a===b?'，與前一日相同':`，較前日 ${sg(a-b,n0)}`):'';
@@ -257,12 +267,30 @@ function concl(r,p){const k=D.indexOf(r),z=r.z,q=p&&p.C.length?p:null,E=[],w=v=>
   E.push(['當日異動',...M])}
  const lv=(v,t)=>`${t} ${n0(v)}（${pt(v,z.F)}）`;
  E.push(['關鍵價位',`台指期 ${n0(z.F)}`,z.fl?lv(z.fl,'市場 Flip'):'±8% 內沒有市場 Flip',...(r.ol?[z.fx?lv(z.fx,'剔除基金後 Flip'):'剔除基金後，±8% 內沒有 Flip']:[])]);
- if(r.ol)E.push(['上漲影響',upx(z)],['可信度',`履約價與 Gamma 為推估，高可信口數占 ${n0(r.hq)}%`+(r.hq<50?'，僅供參考':''),'淨方向未含基金持有的股票']);
+ if(r.ol)E.push(['可信度',`履約價與 Gamma 為推估，高可信口數占 ${n0(r.hq)}%`+(r.hq<50?'，僅供參考':''),'淨方向未含基金持有的股票']);
  $('dl').innerHTML=E.map(([t,...x])=>`<dt>${t}</dt><dd>${x.map(y=>`<div>${y}</div>`).join('')}</dd>`).join('')}
+const pv=d=>{const p=D[D.indexOf(d)-1];return p&&p.C.length&&d.C.length?p:null};
+const MT=[['淨方向占淨資產','a',r=>r.nw,v=>sg(v,n2)+'%'],['淨方向單日變化','a',r=>{const p=pv(r);return p?r.nw-p.nw:null},v=>sg(v,n2)+' 個百分點'],['期貨口數單日變化','a',r=>{const p=pv(r);return p&&p.fl?(r.fl/p.fl-1)*100:null},v=>sg(v,n1)+'%'],['台指期相對平均履約價','e',r=>r.ak?(r.px/r.ak-1)*100:null,v=>sg(v,n1)+'%'],['權利金占淨資產','e',r=>r.ol?r.pr/r.aum*100:null,v=>v.toFixed(2)+'%'],['占市場買權 Gamma','e',r=>r.ol?shp(r.z):null,v=>n1(v)+'%']];
+function ranks(r){const k=D.indexOf(r),W=D.slice(Math.max(0,k-59),k+1);return MT.map(([n,s,f,t])=>{const v=f(r),A=W.map(f).filter(x=>x!=null),m=A.length,o={n,s,t,v,m};if(v==null||m<20)return o;
+ const q=[...A].sort((a,b)=>a-b);o.md=m%2?q[(m-1)/2]:(q[m/2-1]+q[m/2])/2;o.hi=A.filter(x=>x>v+1e-9).length+1;o.lo=A.filter(x=>x<v-1e-9).length+1;const c=Math.floor(m*.05);o.rare=Math.abs(v)<1e-9?'':o.hi<=c?'高':o.lo<=c?'低':'';o.rk=o.hi<=o.lo?`第 ${o.hi} 高`:`第 ${o.lo} 低`;return o})}
+function alerts(r){const z=r.z,p=pv(r),A=[],R=ranks(r);if(p&&p.net*r.net<0)A.push(`淨方向由${dt(p.net)}轉為${dt(r.net)}`);
+ for(const[f,t]of[[z.fl,'市場 Flip'],[r.ol?z.fx:null,'剔除基金後 Flip']])if(f&&Math.abs(f/z.F-1)<.01)A.push(`台指期距${t} 不到 1%（${n0(f)}）`);
+ R.filter(o=>o.rare).forEach(o=>A.push(`${o.n} ${o.t(o.v)}，近 ${o.m} 日${o.n.includes('變化')&&(o.v>0)===(o.rare==='高')?`${o.v>0?'增幅':'減幅'}第 ${o.v>0?o.hi:o.lo} 大`:o.rk}`));
+ if(!A.length)A.push(R.some(o=>o.rk)?'與近 60 日相比，沒有少見情況':'歷史資料不足 20 日，暫不比較');return A}
+function insight(r){const z=r.z,F=z.F,c=z.c,n=c[2][16],has=r.C.length>0;
+ $('su').textContent=r.ol?upx(z):has?'當天沒有賣出買權，淨多空只隨期貨變動':'官方當天未列部位，只顯示市場 Gamma';
+ $('st').innerHTML='<thead><tr><th>指數漲跌</th><th>基金淨多空<br>(億)</th><th>較現價<br>(億)</th><th>市場 Gamma<br>(億/1%)</th><th class="hm">剔除基金後 Gamma<br>(億/1%)</th></tr></thead><tbody>'+[5,3,2,1,0,-1,-2,-3,-5].map(p=>{const i=16+p*2,v=c[2][i];return`<tr class="${p?'':'now'}"><td>${p?sg(p,n0)+'%':'現價'}<small>${n0(F*(1+p/100))}</small></td><td class="${!has?'':v>0?'up':v<0?'dn':''}">${has?g1(v):'—'}</td><td>${has&&p?g1(v-n):'—'}</td><td>${g1(c[0][i])}</td><td class="hm">${g1(c[1][i])}</td></tr>`}).join('')+'</tbody>';
+ $('sn').textContent='假設指數立刻漲跌，波動率、剩餘時間與部位都不變。'+(r.ol?`基金淨多空為模型值，現價為 ${g1(n)} 億；最上方結論採官方權重換算，為 ${g1(r.net)} 億，請以變化幅度為主。`:'');
+ $('ex').innerHTML=has?[...r.C].sort((a,b)=>due(a)<due(b)?-1:due(a)>due(b)?1:a.fu-b.fu).map(x=>{const e=due(x),L=Math.round((Date.parse(e)-Date.parse(r.d))/864e5);let t='多單，到期前需轉倉或結算';
+  if(!x.fu){const q=x.q,I=sum(q.filter(y=>y.k<r.px),y=>y.l),a=sum(q,y=>y.k*y.l)/sum(q,y=>y.l),k=q.map(y=>y.k),m=(r.px/a-1)*100,lo=Math.min(...k),hi=Math.max(...k);
+   t=`履約價 ${n0(lo)}${hi>lo?'–'+n0(hi):''}｜價內 ${n0(I/x.l*100)}%（${n0(I)} 口）｜台指期${m>=0?'高於':'低於'}平均履約價 ${n1(Math.abs(m))}%`}
+  return`<li><b>${x.fu?'台指期 '+(+x.ym.slice(4))+' 月':cn(x)+'買權'}</b><b class="r">剩 ${L} 天</b><span class="m">${x.fu?'買進':'賣出'} ${lots(x.l)}｜方向市值 ${sgn(x.ex)}</span><span class="m r">${md(e)}（${WD(e)}）</span><span class="m" style="grid-column:1/-1">${t}</span></li>`}).join(''):'<li><span class="m">官方當天未列期貨與選擇權部位</span></li>';
+ const R=ranks(r);$('rk').innerHTML='<thead><tr><th>指標</th><th>當日</th><th>中位數</th><th>排名</th></tr></thead><tbody>'+R.map(o=>`<tr><td>${o.n}${SR[o.s]}</td><td>${o.v==null?'—':o.t(o.v).replace(' 個百分點','')}</td><td>${o.md==null?'—':o.t(o.md).replace(' 個百分點','')}</td><td>${o.rk?(o.rare?`<span class="rare">${o.rk}</span>`:o.rk):'—'}</td></tr>`).join('')+'</tbody>';
+ $('rn').textContent='排名只用當日與之前的資料，最多 60 日；落在最高或最低 5% 才標示。單日變化為占淨資產的百分點，期貨為口數變動率。少見不代表看多或看空。'}
 function tiles(e,p){const s=p&&p.C.length?p:null,ch=(k,f)=>s?'較前一日 '+sg(e[k]-s[k],f)+' 億':'無前日可比';
  const AA='<i class="sr a">投信官網</i>',EE='<i class="sr e">推估</i>',T=[['期貨契約市值'+AA,n1(e.fe),ch('fe',n1),'多單 '+lots(e.fl)],['買權契約市值'+EE,n1(e.on),ch('on',n1),'賣出 '+lots(e.ol)],['買權方向市值'+AA,n1(e.oe).replace('-','−'),ch('oe',n1),'換算 Delta '+(e.dl?e.dl.toFixed(2):'—')],['權利金市值'+EE,e.pr.toFixed(2),ch('pr',v=>v.toFixed(2)),'占全體投信 '+(e.pr?n1(e.pr/e.ta*100)+'%':'—')],['保證金'+AA,n1(e.mg),ch('mg',n1),'占淨資產 '+n2(e.mp)+'%'],['基金淨資產'+AA,n1(e.aum),ch('aum',n1),'淨值 '+n2(e.nav)]];
  $('kpi').innerHTML=T.map(t=>`<div class="tile"><span>${t[0]}</span><b>${t[1]}<small>億</small></b><span>${t[3]}</span><span>${t[2]}</span></div>`).join('')}
-function snap(r){day=r;const i=D.indexOf(r),p=D[i-1];$('ds').value=r.d;$('pv').disabled=i<=0;$('nx').disabled=$('lt').disabled=i>=D.length-1;document.querySelectorAll('.sd').forEach(e=>e.textContent=sl(r.d));concl(r,p);tiles(r,p);gday(r);document.querySelectorAll('.plot').forEach(e=>e._mk&&e._mk(r.d));
+function snap(r){day=r;const i=D.indexOf(r),p=D[i-1];$('ds').value=r.d;$('pv').disabled=i<=0;$('nx').disabled=$('lt').disabled=i>=D.length-1;document.querySelectorAll('.sd').forEach(e=>e.textContent=sl(r.d));concl(r,p);insight(r);tiles(r,p);gday(r);document.querySelectorAll('.plot').forEach(e=>e._mk&&e._mk(r.d));
  const old=p?p.C.filter(c=>!r.C.some(z=>z.k===c.k)):[];
  $('cl').innerHTML=(r.C.length?r.C.map(c=>{const q=p&&p.C.find(z=>z.k===c.k);
   return`<li><div class="n">${c.fu?'台指期貨 '+c.ty:c.ty+' 買權'}</div><div class="r n">${sgn(c.ex)}</div><div class="m">${c.k}｜${c.fu?'買進':'賣出'} ${lots(c.l)}</div><div class="r">${chip(c.ex)}</div><div class="m">契約市值 ${yi(c.no)}${c.dl?'｜權重換算 Delta '+c.dl.toFixed(2):''}</div><div class="r m">占淨資產 ${n2(c.w)}%</div><div class="m">${p?(q?'口數較前日 '+sg(c.l-q.l,n0):'新增合約'):''}</div><div class="r m">${q?'市值較前日 '+sg(c.ex-q.ex,n1)+' 億':''}</div>${c.fu?'':stk(c,q)}</li>`}).join('')
@@ -323,8 +351,8 @@ const cl=c=>String(c).replace(/,/g,'').replace(/−/g,'-').replace(/^[+±]/,'').
 $('csv').onclick=()=>{const t='\ufeff'+[H.map((h,i)=>h+'［'+SN[ZZ[i]]+'］'),...B].map(r=>r.map(cl).join(',')).join('\r\n'),u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'})),k=document.createElement('a');k.href=u;k.download=`00406A_${['','每日彙總','逐合約','合約總覽','逐履約價'][view]}_${S[0].d}_${S[S.length-1].d}.csv`;document.body.append(k);k.click();k.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 $('cp').onclick=async()=>{const t=[H.map((h,i)=>h+'［'+SN[ZZ[i]]+'］'),...B].map(r=>r.map(cl).join('\t')).join('\n');let ok=1;try{await navigator.clipboard.writeText(t)}catch(_){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();try{ok=document.execCommand('copy')}catch(_){ok=0}x.remove()}$('cp').textContent=ok?'已複製':'無法複製';setTimeout(()=>$('cp').textContent='複製',1500)};
 const slot=k=>document.querySelector((TABS?'#p'+k+' ':'')+'.slot').append($('bar'));slot('P');
-if(TABS){const tab=k=>{for(const x of 'PG'){const on=x===k;$('p'+x).hidden=!on;$('t'+x).setAttribute('aria-selected',String(on));$('t'+x).tabIndex=on?0:-1}slot(k);if(k==='G')gday(day);draw()};
-for(const x of 'PG'){$('t'+x).onclick=()=>tab(x);$('t'+x).onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const o=x==='P'?'G':'P';tab(o);$('t'+o).focus()}}}
+if(TABS){const tab=k=>{for(const x of 'SPG'){const on=x===k;$('p'+x).hidden=!on;$('t'+x).setAttribute('aria-selected',String(on));$('t'+x).tabIndex=on?0:-1}if(k!=='S')slot(k);if(k==='G')gday(day);draw()};
+for(const x of 'SPG'){$('t'+x).onclick=()=>tab(x);$('t'+x).onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const o='SPG'[('SPG'.indexOf(x)+(e.key==='ArrowRight'?1:2))%3];tab(o);$('t'+o).focus()}}}
 globalThis.tab=tab}else $('od').addEventListener('toggle',()=>{if($('od').open)draw()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{draw();gday(day)},120)});
 const TT='<i class="sr t">期交所</i>';const GZ=/*GAMMA_DATA*/;D.forEach((r,i)=>r.z=GZ[i]);

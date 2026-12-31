@@ -93,11 +93,15 @@ class Site(unittest.TestCase):
     def test_render(self):
         load = lambda n: json.load(open(os.path.join(DATA, n), encoding="utf-8"))
         P, G = load("positions.json"), load("gamma.json")
+        E = load("expiry.json")
         self.assertEqual(len(P), len(G))
+        for r in P:
+            for k in [f"{o[0]} {o[1]}" for o in r["o"]] + [f"TX {f[1]}" for f in r["f"]]:
+                self.assertGreater(E[k], r["d"], k)
         self.assertEqual([r["d"] for r in P], sorted({r["d"] for r in P}))
         for r, z in zip(P, G):
             self.assertEqual(checks.result(r, z), [], r["d"])
-        for html in build.render(P, G, "測試").values():
+        for html in build.render(P, G, E, "測試").values():
             self.assertNotIn("{{", html)
             self.assertNotIn("NaN", html.split("const RAW=")[1][:200000])
 
