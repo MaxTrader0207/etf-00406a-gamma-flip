@@ -53,16 +53,20 @@ EVENTS = [
 ]
 
 
-def _p_value(a, b, rounds=4000):
-    """兩組平均差的排列檢定（雙尾）"""
-    if len(a) < 2 or len(b) < 2:
+def _p_value(rows, col, rounds=4000):
+    """分層排列檢定（雙尾）：只在「前 5 日漲跌方向相同」的日子之間交換標籤，排除大盤走勢本身的影響。
+    rows 為 (是否符合情況, 前 5 日是否上漲, 數值…)"""
+    groups = []
+    for up in (True, False):
+        g = [(x[0], x[col]) for x in rows if x[1] == up and x[col] is not None]
+        yes = sum(a for a, _ in g)
+        if 0 < yes < len(g):
+            m = mean(v for _, v in g)
+            groups.append((yes, [v - m for _, v in g], sum(v - m for a, v in g if a)))
+    if not groups or sum(g[0] for g in groups) < 2:
         return 1.0
-    rnd, pool, n = random.Random(7), a + b, len(a)
-    gap = abs(mean(a) - mean(b))
-    total, hit = sum(pool), 0
-    for _ in range(rounds):
-        s = sum(rnd.sample(pool, n))
-        hit += abs(s / n - (total - s) / len(b)) >= gap - 1e-15
+    rnd, seen = random.Random(7), abs(sum(g[2] for g in groups))
+    hit = sum(abs(sum(sum(rnd.sample(v, n)) for n, v, _ in groups)) >= seen - 1e-12 for _ in range(rounds))
     return (hit + 1) / (rounds + 1)
 
 
@@ -74,31 +78,33 @@ def events(records, gammas, first):
         if not _held(r) or rt is None:
             continue
         p = records[i - 1] if i and _held(records[i - 1]) else None
+        trend = 1.0
+        for q in records[max(0, i - 4):i + 1]:
+            trend *= 1 + (first.get(q["d"], {}).get("rt") or 0)
         op, hi, lo, cl = nxt["hl"]
         prev = nxt["F"] / (1 + rt)
         past = span[max(0, i - 19):i + 1]          # 用當天以前的平均波幅當基準，排除大盤本來就劇烈波動的時期
         rel = (hi - lo) / prev / mean(past) if len(past) >= 5 else None
-        base.append((r, p, gammas[i], rt * 100, (cl / op - 1) * 100, (hi - lo) / prev * 100, rel))
+        base.append((r, p, gammas[i], rt * 100, (cl / op - 1) * 100, (hi - lo) / prev * 100, rel, trend > 1))
 
     rels = lambda rows: [x[6] for x in rows if x[6] is not None]
 
-    def row(name, rows, rest=None):
+    def row(name, rows, test=None):
         out = {"n": name, "c": len(rows)}
         if rows:
             out.update(r=round(mean(x[3] for x in rows), 3), o=round(mean(x[4] for x in rows), 3),
                        w=round(mean(x[3] > 0 for x in rows) * 100), v=round(mean(x[5] for x in rows), 3))
             if rels(rows):
                 out["m"] = round(mean(rels(rows)), 3)
-        if rest is not None and rows:
-            out.update(pr=round(_p_value([x[3] for x in rows], [x[3] for x in rest]), 4),
-                       pv=round(_p_value(rels(rows), rels(rest)), 4))
+        if test and rows:
+            ids = {id(x) for x in rows}
+            tagged = [(id(x) in ids, x[7], x[3], x[6]) for x in base]
+            out.update(pr=round(_p_value(tagged, 2), 4), pv=round(_p_value(tagged, 3), 4))
         return out
 
     out = [row("全部日子", base)]
     for name, test in EVENTS:
-        yes = [x for x in base if test(*x[:3])]
-        ids = {id(x) for x in yes}
-        out.append(row(name, yes, [x for x in base if id(x) not in ids]))
+        out.append(row(name, [x for x in base if test(*x[:3])], test))
     return out
 
 
